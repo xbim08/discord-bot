@@ -3,13 +3,14 @@ import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '
 import { logger } from '../../utils/logger.js';
 import { getColor } from '../../config/bot.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
     data: new SlashCommandBuilder()
         .setName('time')
-        .setDescription('Get the current time in different timezones')
+        .setDescription('Lấy thời gian hiện tại theo các múi giờ khác nhau')
         .addStringOption(option =>
             option.setName('timezone')
-                .setDescription('The timezone to display (e.g., UTC, America/New_York)')
+                .setDescription('Múi giờ cần hiển thị (ví dụ: UTC, Asia/Ho_Chi_Minh, America/New_York)')
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -20,7 +21,7 @@ export default {
 
                 let timeString;
                 try {
-                    timeString = new Date().toLocaleString('en-US', {
+                    timeString = new Date().toLocaleString('vi-VN', {
                         timeZone: timezone,
                         weekday: 'long',
                         year: 'numeric',
@@ -33,7 +34,7 @@ export default {
                     });
                 } catch (error) {
                     logger.warn(`Invalid timezone requested: ${timezone}`);
-                    const embed = errorEmbed('Invalid Timezone', 'Invalid timezone. Please use a valid timezone identifier (e.g., UTC, America/New_York, Europe/London)');
+                    const embed = errorEmbed('Múi giờ không hợp lệ', 'Múi giờ không hợp lệ. Vui lòng sử dụng định dạng múi giờ hợp lệ (ví dụ: UTC, Asia/Ho_Chi_Minh, America/New_York, Europe/London)');
                     embed.setColor(getColor('error'));
                     await InteractionHelper.safeEditReply(interaction, {
                         embeds: [embed],
@@ -45,15 +46,15 @@ export default {
                 const unixTimestamp = Math.floor(now.getTime() / 1000);
 
                 const embed = successEmbed(
-                    '🕒 Current Time',
+                    '🕒 Thời gian hiện tại',
                     `**${timezone}:** ${timeString}\n` +
-                    `**Unix Timestamp:** \`${unixTimestamp}\`\n` +
-                    `**ISO String:** \`${now.toISOString()}\``
+                    `**Dấu thời gian Unix (Unix Timestamp):** \`${unixTimestamp}\`\n` +
+                    `**Chuỗi ISO (ISO String):** \`${now.toISOString()}\``
                 );
 
                 await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
             },
-            'Failed to get current time. Please try again.',
+            'Không thể lấy thời gian hiện tại. Vui lòng thử lại.',
             {
                 autoDefer: true,
                 deferOptions: { flags: MessageFlags.Ephemeral }
@@ -61,7 +62,3 @@ export default {
         );
     },
 };
-
-
-
-

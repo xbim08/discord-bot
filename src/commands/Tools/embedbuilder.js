@@ -26,20 +26,20 @@ import { getColor } from '../../config/bot.js';
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const MAX_FIELDS = 25;
-const IDLE_TIMEOUT = 900_000; // 15 minutes
+const IDLE_TIMEOUT = 900_000; // 15 phút
 
 const COLOR_PRESETS = [
-    { label: 'Primary (Blue)',        value: '#336699', emoji: '🔵' },
-    { label: 'Success (Green)',       value: '#57F287', emoji: '🟢' },
-    { label: 'Error (Red)',           value: '#ED4245', emoji: '🔴' },
-    { label: 'Warning (Yellow)',      value: '#FEE75C', emoji: '🟡' },
-    { label: 'Info (Bright Blue)',    value: '#3498DB', emoji: '💙' },
-    { label: 'Blurple (Discord)',     value: '#5865F2', emoji: '🟣' },
-    { label: 'Fuchsia',              value: '#EB459E', emoji: '💜' },
-    { label: 'Gold',                  value: '#F1C40F', emoji: '🟠' },
-    { label: 'White',                 value: '#FFFFFF', emoji: '⚪' },
-    { label: 'Dark',                  value: '#202225', emoji: '⚫' },
-    { label: 'Custom Hex...',         value: '__custom__', emoji: '🎨' },
+    { label: 'Chính (Xanh dương)',      value: '#336699', emoji: '🔵' },
+    { label: 'Thành công (Xanh lá)',    value: '#57F287', emoji: '🟢' },
+    { label: 'Lỗi (Đỏ)',                value: '#ED4245', emoji: '🔴' },
+    { label: 'Cảnh báo (Vàng)',         value: '#FEE75C', emoji: '🟡' },
+    { label: 'Thông tin (Xanh tươi)',   value: '#3498DB', emoji: '💙' },
+    { label: 'Blurple (Discord)',       value: '#5865F2', emoji: '🟣' },
+    { label: 'Hồng Fuchsia',            value: '#EB459E', emoji: '💜' },
+    { label: 'Vàng kim',                value: '#F1C40F', emoji: '🟠' },
+    { label: 'Trắng',                   value: '#FFFFFF', emoji: '⚪' },
+    { label: 'Tối (Đen)',               value: '#202225', emoji: '⚫' },
+    { label: 'Mã Hex tùy chỉnh...',    value: '__custom__', emoji: '🎨' },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -60,7 +60,7 @@ function isValidHex(str) {
 // ─── Embed Builders ────────────────────────────────────────────────────────────
 
 /**
- * Builds the live preview embed from current state.
+ * Tạo Embed xem trước trực tiếp từ trạng thái hiện tại.
  */
 function buildPreviewEmbed(state) {
     const embed = new EmbedBuilder();
@@ -93,81 +93,81 @@ function buildPreviewEmbed(state) {
 
     if (state.fields.length > 0) embed.addFields(state.fields.slice(0, 25));
 
-    // Ensure the embed renders if completely empty
+    // Đảm bảo Embed vẫn hiển thị nếu hoàn toàn trống
     if (
         !state.title &&
         !state.description &&
         state.fields.length === 0 &&
         !state.author?.name
     ) {
-        embed.setDescription('*(Empty — use the menu below to add content)*');
+        embed.setDescription('*(Đang trống — sử dụng menu bên dưới để thêm nội dung)*');
     }
 
     return embed;
 }
 
 /**
- * Builds the status/control dashboard embed (shown below the preview).
+ * Tạo Embed bảng điều khiển trạng thái (hiển thị bên dưới bản xem trước).
  */
 function buildDashboardEmbed(state) {
     const trunc = (str, n) =>
         str.length > n ? str.substring(0, n) + '…' : str;
 
     const lines = [
-        `**Title** › ${state.title ? `\`${trunc(state.title, 40)}\`` : '`Not set`'}`,
-        `**Description** › ${state.description ? `${state.description.length} character(s)` : '`Not set`'}`,
-        `**Color** › ${state.color ? `\`${state.color}\`` : '`Default`'}`,
-        `**Author** › ${state.author?.name ? `\`${trunc(state.author.name, 30)}\`` : '`Not set`'}`,
-        `**Footer** › ${state.footer?.text ? `\`${trunc(state.footer.text, 30)}\`` : '`Not set`'}`,
-        `**Thumbnail** › ${state.thumbnail ? '✅ Set' : '`Not set`'}`,
-        `**Image** › ${state.image ? '✅ Set' : '`Not set`'}`,
-        `**Timestamp** › ${state.timestamp ? '✅ Enabled' : '`Disabled`'}`,
-        `**Fields** › ${state.fields.length} / ${MAX_FIELDS}`,
+        `**Tiêu đề** › ${state.title ? `\`${trunc(state.title, 40)}\`` : '`Chưa đặt`'}`,
+        `**Mô tả** › ${state.description ? `${state.description.length} ký tự` : '`Chưa đặt`'}`,
+        `**Màu sắc** › ${state.color ? `\`${state.color}\`` : '`Mặc định`'}`,
+        `**Tác giả** › ${state.author?.name ? `\`${trunc(state.author.name, 30)}\`` : '`Chưa đặt`'}`,
+        `**Chân trang** › ${state.footer?.text ? `\`${trunc(state.footer.text, 30)}\`` : '`Chưa đặt`'}`,
+        `**Ảnh thu nhỏ** › ${state.thumbnail ? '✅ Đã đặt' : '`Chưa đặt`'}`,
+        `**Hình ảnh lớn** › ${state.image ? '✅ Đã đặt' : '`Chưa đặt`'}`,
+        `**Dấu thời gian** › ${state.timestamp ? '✅ Đã bật' : '`Đã tắt`'}`,
+        `**Các trường (Fields)** › ${state.fields.length} / ${MAX_FIELDS}`,
     ];
 
     return new EmbedBuilder()
-        .setTitle('🛠️ Embed Builder — Control Panel')
+        .setTitle('🛠️ Trình tạo Embed — Bảng điều khiển')
         .setDescription(lines.join('\n'))
         .setColor(getColor('info'))
-        .setFooter({ text: 'The preview above updates live · Closes after 5 min of inactivity' });
+        .setFooter({ text: 'Bản xem trước ở trên cập nhật trực tiếp · Tự động đóng sau 5 phút không hoạt động' });
 }
 
 /**
- * Builds the main action select menu.
+ * Tạo menu lựa chọn hành động chính.
  */
 function buildMainMenu(state) {
     const select = new StringSelectMenuBuilder()
         .setCustomId('eb_menu')
-        .setPlaceholder('Choose an action...')
+        .setPlaceholder('Chọn một hành động...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Content')
-                .setDescription('Set the title and description')
+                .setLabel('Chỉnh sửa Nội dung')
+                .setDescription('Đặt tiêu đề và mô tả')
                 .setValue('edit_content')
                 .setEmoji('✏️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Color')
-                .setDescription('Pick a preset or enter a custom hex code')
+                .setLabel('Chọn Màu sắc')
+                .setDescription('Chọn màu có sẵn hoặc nhập mã Hex tùy chỉnh')
                 .setValue('set_color')
                 .setEmoji('🎨'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Author')
-                .setDescription('Configure the author block at the top of the embed')
+                .setLabel('Đặt Tác giả')
+                .setDescription('Cấu hình khối tác giả ở đầu Embed')
                 .setValue('set_author')
                 .setEmoji('👤'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Footer')
-                .setDescription('Configure the footer text and icon')
+                .setLabel('Đặt Chân trang')
+                .setDescription('Cấu hình văn bản và biểu tượng ở chân trang')
                 .setValue('set_footer')
                 .setEmoji('📄'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Images')
-                .setDescription('Set the thumbnail or large banner image')
+                .setLabel('Đặt Hình ảnh')
+                .setDescription('Đặt ảnh thu nhỏ hoặc ảnh banner lớn')
                 .setValue('set_images')
                 .setEmoji('🖼️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel(`Add Field  (${state.fields.length}/${MAX_FIELDS})`)
-                .setDescription('Add a new inline or block field')
+                .setLabel(`Thêm Trường (${state.fields.length}/${MAX_FIELDS})`)
+                .setDescription('Thêm một trường nội dung mới')
                 .setValue('add_field')
                 .setEmoji('➕'),
         );
@@ -175,13 +175,13 @@ function buildMainMenu(state) {
     if (state.fields.length > 0) {
         select.addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Field')
-                .setDescription('Modify the name, value, or inline setting of a field')
+                .setLabel('Sửa Trường')
+                .setDescription('Chỉnh sửa tên, nội dung hoặc chế độ nối hàng của trường')
                 .setValue('edit_field')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Remove Field')
-                .setDescription('Delete a field from the embed')
+                .setLabel('Xóa Trường')
+                .setDescription('Xóa một trường khỏi Embed')
                 .setValue('remove_field')
                 .setEmoji('➖'),
         );
@@ -189,8 +189,8 @@ function buildMainMenu(state) {
         if (state.fields.length >= 2) {
             select.addOptions(
                 new StringSelectMenuOptionBuilder()
-                    .setLabel('Reorder Fields')
-                    .setDescription('Move a field up or down in the list')
+                    .setLabel('Sắp xếp lại Trường')
+                    .setDescription('Di chuyển trường lên hoặc xuống trong danh sách')
                     .setValue('reorder_fields')
                     .setEmoji('↕️'),
             );
@@ -199,23 +199,23 @@ function buildMainMenu(state) {
 
     select.addOptions(
         new StringSelectMenuOptionBuilder()
-            .setLabel(state.timestamp ? 'Disable Timestamp' : 'Enable Timestamp')
-            .setDescription('Toggle the automatic timestamp in the footer')
+            .setLabel(state.timestamp ? 'Tắt Dấu thời gian' : 'Bật Dấu thời gian')
+            .setDescription('Bật/Tắt dấu thời gian tự động ở chân trang')
             .setValue('toggle_timestamp')
             .setEmoji('🕐'),
         new StringSelectMenuOptionBuilder()
-            .setLabel('Post Embed')
-            .setDescription('Send the finished embed to a channel')
+            .setLabel('Gửi Embed')
+            .setDescription('Gửi Embed hoàn chỉnh đến một kênh')
             .setValue('post_embed')
             .setEmoji('📤'),
         new StringSelectMenuOptionBuilder()
-            .setLabel('JSON / Raw Data')
-            .setDescription('View the raw JSON for this embed')
+            .setLabel('Dữ liệu JSON / Thô')
+            .setDescription('Xem mã JSON thô của Embed này')
             .setValue('json_export')
             .setEmoji('📋'),
         new StringSelectMenuOptionBuilder()
-            .setLabel('Reset Everything')
-            .setDescription('Clear all fields and start over')
+            .setLabel('Đặt lại Tất cả')
+            .setDescription('Xóa toàn bộ cài đặt và bắt đầu lại')
             .setValue('reset_all')
             .setEmoji('🗑️'),
     );
@@ -224,7 +224,7 @@ function buildMainMenu(state) {
 }
 
 /**
- * Updates the dashboard message with the latest state.
+ * Cập nhật tin nhắn bảng điều khiển với trạng thái mới nhất.
  */
 async function refreshDashboard(interaction, state) {
     return await InteractionHelper.safeEditReply(interaction, {
@@ -238,27 +238,27 @@ async function refreshDashboard(interaction, state) {
 async function handleEditContent(selectInteraction, rootInteraction, state) {
     const modal = new ModalBuilder()
         .setCustomId('eb_content')
-        .setTitle('Edit Content')
+        .setTitle('Chỉnh sửa Nội dung')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('eb_title')
-                    .setLabel('Title (max 256 characters)')
+                    .setLabel('Tiêu đề (tối đa 256 ký tự)')
                     .setStyle(TextInputStyle.Short)
                     .setValue(state.title || '')
                     .setMaxLength(256)
                     .setRequired(false)
-                    .setPlaceholder('My Embed Title'),
+                    .setPlaceholder('Tiêu đề Embed của tôi'),
             ),
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('eb_description')
-                    .setLabel('Description (max 4000 characters)')
+                    .setLabel('Mô tả (tối đa 4000 ký tự)')
                     .setStyle(TextInputStyle.Paragraph)
                     .setValue(state.description ? state.description.substring(0, 4000) : '')
                     .setMaxLength(4000)
                     .setRequired(false)
-                    .setPlaceholder('Write your embed description here...'),
+                    .setPlaceholder('Viết nội dung mô tả Embed của bạn tại đây...'),
             ),
         );
 
@@ -273,7 +273,7 @@ async function handleEditContent(selectInteraction, rootInteraction, state) {
 
     if (!submitted) return;
 
-    // Defer immediately to avoid interaction timeout
+    // Trì hoãn ngay lập tức để tránh hết thời gian tương tác
     await submitted.deferUpdate().catch(() => {});
 
     state.title       = submitted.fields.getTextInputValue('eb_title').trim()       || null;
@@ -287,23 +287,23 @@ async function handleSetColor(selectInteraction, rootInteraction, state) {
 
     const colorSelect = new StringSelectMenuBuilder()
         .setCustomId('eb_color_pick')
-        .setPlaceholder('Choose a color...')
+        .setPlaceholder('Chọn một màu sắc...')
         .addOptions(
             COLOR_PRESETS.map(c =>
                 new StringSelectMenuOptionBuilder()
                     .setLabel(c.label)
                     .setValue(c.value)
                     .setEmoji(c.emoji)
-                    .setDescription(c.value !== '__custom__' ? c.value : 'Enter your own #RRGGBB value'),
+                    .setDescription(c.value !== '__custom__' ? c.value : 'Nhập giá trị #RRGGBB của riêng bạn'),
             ),
         );
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🎨 Set Color')
+                .setTitle('🎨 Chọn Màu sắc')
                 .setDescription(
-                    'Select a preset color or choose **Custom Hex** to enter your own `#RRGGBB` value.',
+                    'Chọn một màu có sẵn hoặc chọn **Mã Hex tùy chỉnh** để nhập giá trị `#RRGGBB` của bạn.',
                 )
                 .setColor(getColor('info')),
         ],
@@ -325,12 +325,12 @@ async function handleSetColor(selectInteraction, rootInteraction, state) {
         if (picked === '__custom__') {
             const hexModal = new ModalBuilder()
                 .setCustomId('eb_custom_hex')
-                .setTitle('Custom Color')
+                .setTitle('Màu sắc Tùy chỉnh')
                 .addComponents(
                     new ActionRowBuilder().addComponents(
                         new TextInputBuilder()
                             .setCustomId('hex_value')
-                            .setLabel('Hex Color Code')
+                            .setLabel('Mã màu Hex')
                             .setStyle(TextInputStyle.Short)
                             .setPlaceholder('#5865F2')
                             .setMaxLength(7)
@@ -356,8 +356,8 @@ async function handleSetColor(selectInteraction, rootInteraction, state) {
                 await hexSubmit.reply({
                     embeds: [
                         errorEmbed(
-                            'Invalid Hex',
-                            `\`${hex}\` is not a valid hex color. Use the format \`#RRGGBB\` (e.g. \`#5865F2\`).`,
+                            'Mã Hex không hợp lệ',
+                            `\`${hex}\` không phải là mã màu hex hợp lệ. Vui lòng sử dụng định dạng \`#RRGGBB\` (ví dụ: \`#5865F2\`).`,
                         ),
                     ],
                     flags: MessageFlags.Ephemeral,
@@ -379,22 +379,22 @@ async function handleSetColor(selectInteraction, rootInteraction, state) {
 async function handleSetAuthor(selectInteraction, rootInteraction, state) {
     const modal = new ModalBuilder()
         .setCustomId('eb_author')
-        .setTitle('Set Author')
+        .setTitle('Đặt Tác giả')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('author_name')
-                    .setLabel('Author Name (leave blank to remove)')
+                    .setLabel('Tên tác giả (để trống để xóa)')
                     .setStyle(TextInputStyle.Short)
                     .setValue(state.author?.name || '')
                     .setMaxLength(256)
                     .setRequired(false)
-                    .setPlaceholder('Your Name'),
+                    .setPlaceholder('Tên của bạn'),
             ),
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('author_icon')
-                    .setLabel('Author Icon URL (optional)')
+                    .setLabel('URL biểu tượng tác giả (tùy chọn)')
                     .setStyle(TextInputStyle.Short)
                     .setValue(state.author?.iconUrl || '')
                     .setRequired(false)
@@ -403,7 +403,7 @@ async function handleSetAuthor(selectInteraction, rootInteraction, state) {
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('author_url')
-                    .setLabel('Author Link URL (optional)')
+                    .setLabel('URL liên kết tác giả (tùy chọn)')
                     .setStyle(TextInputStyle.Short)
                     .setValue(state.author?.url || '')
                     .setRequired(false)
@@ -428,14 +428,14 @@ async function handleSetAuthor(selectInteraction, rootInteraction, state) {
 
     if (iconUrl && !isValidUrl(iconUrl)) {
         await submitted.reply({
-            embeds: [errorEmbed('Invalid URL', 'Author icon URL must be a valid `https://` URL.')],
+            embeds: [errorEmbed('URL không hợp lệ', 'URL biểu tượng tác giả phải là một liên kết `https://` hợp lệ.')],
             flags: MessageFlags.Ephemeral,
         });
         return;
     }
     if (url && !isValidUrl(url)) {
         await submitted.reply({
-            embeds: [errorEmbed('Invalid URL', 'Author link URL must be a valid `https://` URL.')],
+            embeds: [errorEmbed('URL không hợp lệ', 'URL liên kết tác giả phải là một liên kết `https://` hợp lệ.')],
             flags: MessageFlags.Ephemeral,
         });
         return;
@@ -450,22 +450,22 @@ async function handleSetAuthor(selectInteraction, rootInteraction, state) {
 async function handleSetFooter(selectInteraction, rootInteraction, state) {
     const modal = new ModalBuilder()
         .setCustomId('eb_footer')
-        .setTitle('Set Footer')
+        .setTitle('Đặt Chân trang')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('footer_text')
-                    .setLabel('Footer Text (leave blank to remove)')
+                    .setLabel('Văn bản chân trang (để trống để xóa)')
                     .setStyle(TextInputStyle.Short)
                     .setValue(state.footer?.text || '')
                     .setMaxLength(2048)
                     .setRequired(false)
-                    .setPlaceholder('Built with LughxBot'),
+                    .setPlaceholder('Được tạo bởi LughxBot'),
             ),
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('footer_icon')
-                    .setLabel('Footer Icon URL (optional)')
+                    .setLabel('URL biểu tượng chân trang (tùy chọn)')
                     .setStyle(TextInputStyle.Short)
                     .setValue(state.footer?.iconUrl || '')
                     .setRequired(false)
@@ -489,7 +489,7 @@ async function handleSetFooter(selectInteraction, rootInteraction, state) {
 
     if (iconUrl && !isValidUrl(iconUrl)) {
         await submitted.reply({
-            embeds: [errorEmbed('Invalid URL', 'Footer icon URL must be a valid `https://` URL.')],
+            embeds: [errorEmbed('URL không hợp lệ', 'URL biểu tượng chân trang phải là một liên kết `https://` hợp lệ.')],
             flags: MessageFlags.Ephemeral,
         });
         return;
@@ -506,26 +506,26 @@ async function handleSetImages(selectInteraction, rootInteraction, state) {
 
     const imageSelect = new StringSelectMenuBuilder()
         .setCustomId('eb_image_pick')
-        .setPlaceholder('What would you like to change?')
+        .setPlaceholder('Bạn muốn thay đổi điều gì?')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Thumbnail')
-                .setDescription('Small image displayed in the top-right corner')
+                .setLabel('Đặt Ảnh thu nhỏ (Thumbnail)')
+                .setDescription('Hình ảnh nhỏ ở góc trên bên phải')
                 .setValue('set_thumbnail')
                 .setEmoji('🖼️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Large Image')
-                .setDescription('Full-width banner image at the bottom')
+                .setLabel('Đặt Hình ảnh lớn (Banner)')
+                .setDescription('Hình ảnh chiều rộng đầy đủ ở phía dưới')
                 .setValue('set_image')
                 .setEmoji('📸'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Clear Thumbnail')
-                .setDescription('Remove the current thumbnail')
+                .setLabel('Xóa Ảnh thu nhỏ')
+                .setDescription('Xóa ảnh thu nhỏ hiện tại')
                 .setValue('clear_thumbnail')
                 .setEmoji('🗑️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Clear Large Image')
-                .setDescription('Remove the current large image')
+                .setLabel('Xóa Hình ảnh lớn')
+                .setDescription('Xóa ảnh lớn hiện tại')
                 .setValue('clear_image')
                 .setEmoji('🗑️'),
         );
@@ -533,11 +533,11 @@ async function handleSetImages(selectInteraction, rootInteraction, state) {
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🖼️ Set Images')
-                .setDescription('Choose which image to set or remove.')
+                .setTitle('🖼️ Đặt Hình ảnh')
+                .setDescription('Chọn hình ảnh bạn muốn đặt hoặc xóa.')
                 .addFields(
-                    { name: 'Thumbnail',    value: state.thumbnail ? `[View](${state.thumbnail})` : '`Not set`', inline: true },
-                    { name: 'Large Image',  value: state.image     ? `[View](${state.image})`     : '`Not set`', inline: true },
+                    { name: 'Ảnh thu nhỏ',    value: state.thumbnail ? `[Xem](${state.thumbnail})` : '`Chưa đặt`', inline: true },
+                    { name: 'Hình ảnh lớn',  value: state.image     ? `[Xem](${state.image})`     : '`Chưa đặt`', inline: true },
                 )
                 .setColor(getColor('info')),
         ],
@@ -573,12 +573,12 @@ async function handleSetImages(selectInteraction, rootInteraction, state) {
 
         const urlModal = new ModalBuilder()
             .setCustomId('eb_image_url')
-            .setTitle(isThumb ? 'Set Thumbnail' : 'Set Large Image')
+            .setTitle(isThumb ? 'Đặt Ảnh thu nhỏ' : 'Đặt Hình ảnh lớn')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('image_url')
-                        .setLabel('Image URL')
+                        .setLabel('URL Hình ảnh')
                         .setStyle(TextInputStyle.Short)
                         .setValue(isThumb ? (state.thumbnail || '') : (state.image || ''))
                         .setRequired(true)
@@ -602,7 +602,7 @@ async function handleSetImages(selectInteraction, rootInteraction, state) {
         if (!isValidUrl(url)) {
             await submitted.reply({
                 embeds: [
-                    errorEmbed('Invalid URL', 'Image URL must be a valid `https://` link to a publicly accessible image.'),
+                    errorEmbed('URL không hợp lệ', 'URL hình ảnh phải là một liên kết `https://` hợp lệ truy cập công khai.'),
                 ],
                 flags: MessageFlags.Ephemeral,
             });
@@ -621,7 +621,7 @@ async function handleAddField(selectInteraction, rootInteraction, state) {
     if (state.fields.length >= MAX_FIELDS) {
         await selectInteraction.deferUpdate();
         await selectInteraction.followUp({
-            embeds: [errorEmbed('Fields Full', `Embeds can have a maximum of ${MAX_FIELDS} fields.`)],
+            embeds: [errorEmbed('Trường đã đầy', `Embed chỉ có thể chứa tối đa ${MAX_FIELDS} trường.`)],
             flags: MessageFlags.Ephemeral,
         });
         return;
@@ -629,40 +629,40 @@ async function handleAddField(selectInteraction, rootInteraction, state) {
 
     const modal = new ModalBuilder()
         .setCustomId('eb_add_field')
-        .setTitle('Add Field');
+        .setTitle('Thêm Trường');
 
     const fieldNameLabel = new LabelBuilder()
-        .setLabel('Field Name (max 256 characters)')
+        .setLabel('Tên trường (tối đa 256 ký tự)')
         .setTextInputComponent(
             new TextInputBuilder()
                 .setCustomId('field_name')
                 .setStyle(TextInputStyle.Short)
                 .setMaxLength(256)
                 .setRequired(true)
-                .setPlaceholder('Field Title'),
+                .setPlaceholder('Tiêu đề trường'),
         );
 
     const fieldValueLabel = new LabelBuilder()
-        .setLabel('Field Value (max 1024 characters)')
+        .setLabel('Giá trị trường (tối đa 1024 ký tự)')
         .setTextInputComponent(
             new TextInputBuilder()
                 .setCustomId('field_value')
                 .setStyle(TextInputStyle.Paragraph)
                 .setMaxLength(1024)
                 .setRequired(true)
-                .setPlaceholder('Field content goes here...'),
+                .setPlaceholder('Nội dung trường ở đây...'),
         );
 
     const inlineRadio = new RadioGroupBuilder()
         .setCustomId('field_inline')
         .setRequired(false)
         .addOptions([
-            { label: 'No — full width', value: 'no' },
-            { label: 'Yes — side-by-side', value: 'yes' },
+            { label: 'Không — toàn chiều rộng', value: 'no' },
+            { label: 'Có — song song (inline)', value: 'yes' },
         ]);
 
     const inlineLabel = new LabelBuilder()
-        .setLabel('Display inline?')
+        .setLabel('Hiển thị song song (inline)?')
         .setRadioGroupComponent(inlineRadio);
 
     modal.addLabelComponents(fieldNameLabel, fieldValueLabel, inlineLabel);
@@ -693,13 +693,13 @@ async function handleEditField(selectInteraction, rootInteraction, state) {
 
     const pickSelect = new StringSelectMenuBuilder()
         .setCustomId('eb_edit_field_pick')
-        .setPlaceholder('Select a field to edit...')
+        .setPlaceholder('Chọn một trường để sửa...')
         .addOptions(
             state.fields.slice(0, 25).map((f, i) =>
                 new StringSelectMenuOptionBuilder()
                     .setLabel(`${i + 1}. ${f.name.substring(0, 50)}`)
                     .setDescription(
-                        `${f.value.substring(0, 80)}${f.value.length > 80 ? '…' : ''} · ${f.inline ? 'Inline' : 'Block'}`,
+                        `${f.value.substring(0, 80)}${f.value.length > 80 ? '…' : ''} · ${f.inline ? 'Inline' : 'Khối (Block)'}`,
                     )
                     .setValue(String(i))
                     .setEmoji('📝'),
@@ -709,8 +709,8 @@ async function handleEditField(selectInteraction, rootInteraction, state) {
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📝 Edit Field')
-                .setDescription('Select the field you want to modify.')
+                .setTitle('📝 Chỉnh sửa Trường')
+                .setDescription('Chọn trường bạn muốn chỉnh sửa.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(pickSelect)],
@@ -732,10 +732,10 @@ async function handleEditField(selectInteraction, rootInteraction, state) {
 
         const modal = new ModalBuilder()
             .setCustomId('eb_edit_field_modal')
-            .setTitle(`Edit Field ${idx + 1}`);
+            .setTitle(`Sửa Trường ${idx + 1}`);
 
         const editNameLabel = new LabelBuilder()
-            .setLabel('Field Name')
+            .setLabel('Tên trường')
             .setTextInputComponent(
                 new TextInputBuilder()
                     .setCustomId('field_name')
@@ -746,7 +746,7 @@ async function handleEditField(selectInteraction, rootInteraction, state) {
             );
 
         const editValueLabel = new LabelBuilder()
-            .setLabel('Field Value')
+            .setLabel('Giá trị trường')
             .setTextInputComponent(
                 new TextInputBuilder()
                     .setCustomId('field_value')
@@ -760,19 +760,19 @@ async function handleEditField(selectInteraction, rootInteraction, state) {
             .setCustomId('field_inline')
             .setRequired(false)
             .addOptions([
-                { label: 'No — full width', value: 'no' },
-                { label: 'Yes — side-by-side', value: 'yes' },
+                { label: 'Không — toàn chiều rộng', value: 'no' },
+                { label: 'Có — song song (inline)', value: 'yes' },
             ]);
-        // Pre-select the current value
+        // Chọn trước giá trị hiện tại
         if (field.inline) {
             editInlineRadio.setOptions([
-                { label: 'No — full width', value: 'no' },
-                { label: 'Yes — side-by-side', value: 'yes', default: true },
+                { label: 'Không — toàn chiều rộng', value: 'no' },
+                { label: 'Có — song song (inline)', value: 'yes', default: true },
             ]);
         }
 
         const editInlineLabel = new LabelBuilder()
-            .setLabel('Display inline?')
+            .setLabel('Hiển thị song song (inline)?')
             .setRadioGroupComponent(editInlineRadio);
 
         modal.addLabelComponents(editNameLabel, editValueLabel, editInlineLabel);
@@ -805,7 +805,7 @@ async function handleRemoveField(selectInteraction, rootInteraction, state) {
 
     const pickSelect = new StringSelectMenuBuilder()
         .setCustomId('eb_remove_field_pick')
-        .setPlaceholder('Select a field to remove...')
+        .setPlaceholder('Chọn một trường để xóa...')
         .addOptions(
             state.fields.slice(0, 25).map((f, i) =>
                 new StringSelectMenuOptionBuilder()
@@ -821,8 +821,8 @@ async function handleRemoveField(selectInteraction, rootInteraction, state) {
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('➖ Remove Field')
-                .setDescription('Select the field you want to delete.')
+                .setTitle('➖ Xóa Trường')
+                .setDescription('Chọn trường bạn muốn xóa.')
                 .setColor(getColor('warning')),
         ],
         components: [new ActionRowBuilder().addComponents(pickSelect)],
@@ -850,7 +850,7 @@ async function handleReorderFields(selectInteraction, rootInteraction, state) {
 
     const pickSelect = new StringSelectMenuBuilder()
         .setCustomId('eb_reorder_pick')
-        .setPlaceholder('Select a field to move...')
+        .setPlaceholder('Chọn một trường để di chuyển...')
         .addOptions(
             state.fields.slice(0, 25).map((f, i) =>
                 new StringSelectMenuOptionBuilder()
@@ -866,8 +866,8 @@ async function handleReorderFields(selectInteraction, rootInteraction, state) {
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('↕️ Reorder Fields')
-                .setDescription('Select a field, then use the arrows to move it up or down.')
+                .setTitle('↕️ Sắp xếp lại Trường')
+                .setDescription('Chọn một trường, sau đó sử dụng các mũi tên để di chuyển lên hoặc xuống.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(pickSelect)],
@@ -888,29 +888,29 @@ async function handleReorderFields(selectInteraction, rootInteraction, state) {
 
         const upBtn = new ButtonBuilder()
             .setCustomId('eb_reorder_up')
-            .setLabel('Move Up')
+            .setLabel('Lên')
             .setStyle(ButtonStyle.Primary)
             .setEmoji('⬆️')
             .setDisabled(sourceIdx === 0);
 
         const downBtn = new ButtonBuilder()
             .setCustomId('eb_reorder_down')
-            .setLabel('Move Down')
+            .setLabel('Xuống')
             .setStyle(ButtonStyle.Primary)
             .setEmoji('⬇️')
             .setDisabled(sourceIdx === state.fields.length - 1);
 
         const cancelBtn = new ButtonBuilder()
             .setCustomId('eb_reorder_cancel')
-            .setLabel('Cancel')
+            .setLabel('Hủy')
             .setStyle(ButtonStyle.Secondary);
 
         await pickInter.followUp({
             embeds: [
                 new EmbedBuilder()
-                    .setTitle('↕️ Move Field')
+                    .setTitle('↕️ Di chuyển Trường')
                     .setDescription(
-                        `Moving **${state.fields[sourceIdx].name}** — currently at position **${sourceIdx + 1}** of **${state.fields.length}**.`,
+                        `Đang di chuyển **${state.fields[sourceIdx].name}** — hiện ở vị trí **${sourceIdx + 1}** / **${state.fields.length}**.`,
                     )
                     .setColor(getColor('info')),
             ],
@@ -956,8 +956,8 @@ async function handlePostEmbed(selectInteraction, rootInteraction, state, guild)
         await selectInteraction.followUp({
             embeds: [
                 errorEmbed(
-                    'Empty Embed',
-                    'Add at least a title, description, or field before posting.',
+                    'Embed trống',
+                    'Vui lòng thêm ít nhất một tiêu đề, mô tả hoặc trường trước khi gửi.',
                 ),
             ],
             flags: MessageFlags.Ephemeral,
@@ -969,14 +969,14 @@ async function handlePostEmbed(selectInteraction, rootInteraction, state, guild)
 
     const chanSelect = new ChannelSelectMenuBuilder()
         .setCustomId('eb_post_channel')
-        .setPlaceholder('Select a channel...')
+        .setPlaceholder('Chọn một kênh...')
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📤 Post Embed')
-                .setDescription('Select the channel where this embed will be sent.')
+                .setTitle('📤 Gửi Embed')
+                .setDescription('Chọn kênh mà Embed này sẽ được gửi tới.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(chanSelect)],
@@ -997,7 +997,7 @@ async function handlePostEmbed(selectInteraction, rootInteraction, state, guild)
 
         if (!channel) {
             await chanInter.followUp({
-                embeds: [errorEmbed('No Channel', 'Could not resolve the selected channel.')],
+                embeds: [errorEmbed('Không tìm thấy kênh', 'Không thể xác định kênh đã chọn.')],
                 flags: MessageFlags.Ephemeral,
             });
             return;
@@ -1008,8 +1008,8 @@ async function handlePostEmbed(selectInteraction, rootInteraction, state, guild)
             await chanInter.followUp({
                 embeds: [
                     errorEmbed(
-                        'Missing Permissions',
-                        `I need **Send Messages** and **Embed Links** permissions in ${channel} to post there.`,
+                        'Thiếu quyền',
+                        `Tôi cần quyền **Gửi tin nhắn (Send Messages)** và **Chèn liên kết (Embed Links)** trong kênh ${channel} để đăng bài tại đó.`,
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -1019,15 +1019,15 @@ async function handlePostEmbed(selectInteraction, rootInteraction, state, guild)
 
         const finalEmbed = buildPreviewEmbed(state);
 
-        // Remove the placeholder description before sending
-        if (finalEmbed.data.description === '*(Empty — use the menu below to add content)*') {
+        // Xóa mô tả tạm thời trước khi gửi
+        if (finalEmbed.data.description === '*(Đang trống — sử dụng menu bên dưới để thêm nội dung)*') {
             finalEmbed.setDescription(null);
         }
 
         await channel.send({ embeds: [finalEmbed] });
 
         await chanInter.followUp({
-            embeds: [successEmbed('✅ Embed Sent', `Your embed has been posted to ${channel}.`)],
+            embeds: [successEmbed('✅ Đã gửi Embed', `Embed của bạn đã được gửi thành công tới ${channel}.`)],
             flags: MessageFlags.Ephemeral,
         });
     });
@@ -1043,7 +1043,7 @@ async function handleJsonExport(selectInteraction, rootInteraction, state) {
         await selectInteraction.followUp({
             embeds: [
                 new EmbedBuilder()
-                    .setTitle('📋 Embed JSON')
+                    .setTitle('📋 JSON của Embed')
                     .setDescription(`\`\`\`json\n${json}\n\`\`\``)
                     .setColor(getColor('info')),
             ],
@@ -1053,8 +1053,8 @@ async function handleJsonExport(selectInteraction, rootInteraction, state) {
         await selectInteraction.followUp({
             embeds: [
                 new EmbedBuilder()
-                    .setTitle('📋 Embed JSON')
-                    .setDescription('The JSON is too long to display inline — see the attached file.')
+                    .setTitle('📋 JSON của Embed')
+                    .setDescription('Đoạn JSON quá dài để hiển thị trực tiếp — vui lòng xem tệp đính kèm.')
                     .setColor(getColor('info')),
             ],
             files: [
@@ -1073,7 +1073,7 @@ async function handleJsonExport(selectInteraction, rootInteraction, state) {
 export default {
     data: new SlashCommandBuilder()
         .setName('embedbuilder')
-        .setDescription('Build and post a fully custom embed with live preview')
+        .setDescription('Tạo và gửi một Embed tùy chỉnh hoàn chỉnh với bản xem trước trực tiếp')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
     async execute(interaction) {
@@ -1085,7 +1085,7 @@ export default {
 
             const guild = interaction.guild;
 
-            // Builder state — holds every embed property being constructed
+            // Đặt trạng thái ban đầu cho trình tạo Embed
             const state = {
                 title:       null,
                 description: null,
@@ -1168,12 +1168,12 @@ export default {
                     logger.error('Error in embedbuilder collector:', error);
                     const msg =
                         error instanceof LughxBotError
-                            ? error.userMessage || 'An error occurred.'
-                            : 'An unexpected error occurred.';
+                            ? error.userMessage || 'Đã xảy ra lỗi.'
+                            : 'Đã xảy ra lỗi không mong muốn.';
                     if (!ci.replied && !ci.deferred) await ci.deferUpdate().catch(() => {});
                     await ci
                         .followUp({
-                            embeds: [errorEmbed('Error', msg)],
+                            embeds: [errorEmbed('Lỗi', msg)],
                             flags: MessageFlags.Ephemeral,
                         })
                         .catch(() => {});
@@ -1191,7 +1191,7 @@ export default {
             throw new LughxBotError(
                 `embedbuilder failed: ${error.message}`,
                 ErrorTypes.UNKNOWN,
-                'Failed to open the embed builder.',
+                'Không thể mở trình tạo Embed.',
             );
         }
     },

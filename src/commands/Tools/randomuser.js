@@ -8,22 +8,22 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('randomuser')
-        .setDescription('Select a random user from the server')
+        .setDescription('Chọn một thành viên ngẫu nhiên trong máy chủ')
         .addRoleOption(option =>
             option.setName('role')
-                .setDescription('Limit selection to users with this role')
+                .setDescription('Giới hạn chọn trong số các thành viên có vai trò này')
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('bots')
-                .setDescription('Include bots in the selection (default: false)')
+                .setDescription('Bao gồm cả Bot trong danh sách chọn (Mặc định: false)')
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('online')
-                .setDescription('Only select from online users (default: false)')
+                .setDescription('Chỉ chọn từ những thành viên đang trực tuyến (Mặc định: false)')
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('mention')
-                .setDescription('Mention the selected user (default: false)')
+                .setDescription('Nhắc tới (Tag) thành viên được chọn (Mặc định: false)')
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -37,10 +37,10 @@ export default {
             return;
         }
 
-try {
+        try {
             if (!interaction.guild) {
                 return interaction.editReply({
-                    embeds: [errorEmbed('❌ Server Only', 'This command can only be used in a server/guild.')],
+                    embeds: [errorEmbed('❌ Chỉ dành cho Máy chủ', 'Lệnh này chỉ có thể được sử dụng trong một máy chủ.')],
                 });
             }
             
@@ -66,13 +66,13 @@ try {
             }
             
             if (memberArray.length === 0) {
-                let errorMessage = 'Could not find any users matching your filters:';
-                if (role) errorMessage = `No users have the **${role.name}** role.`;
-                if (onlineOnly) errorMessage = 'No users are currently online.'; 
-                if (role && onlineOnly) errorMessage = `No **${role.name}** members are online.`;
+                let errorMessage = 'Không tìm thấy thành viên nào phù hợp với bộ lọc của bạn:';
+                if (role) errorMessage = `Không có thành viên nào có vai trò **${role.name}**.`;
+                if (onlineOnly) errorMessage = 'Hiện tại không có thành viên nào đang trực tuyến.'; 
+                if (role && onlineOnly) errorMessage = `Không có thành viên nào có vai trò **${role.name}** đang trực tuyến.`;
                 
                 return interaction.editReply({
-                    embeds: [errorEmbed('❌ No Users Found', errorMessage + '\n\nTry adjusting your filters.')],
+                    embeds: [errorEmbed('❌ Không tìm thấy thành viên', errorMessage + '\n\nHãy thử điều chỉnh lại các bộ lọc.')],
                     flags: ["Ephemeral"]
                 });
             }
@@ -83,20 +83,20 @@ try {
             const user = selectedMember.user;
             const joinDate = selectedMember.joinedAt;
             const roles = selectedMember.roles.cache
-.filter(role => role.id !== interaction.guild.id)
+                .filter(role => role.id !== interaction.guild.id)
                 .sort((a, b) => b.position - a.position)
                 .map(role => role.toString())
-.slice(0, 10);
+                .slice(0, 10);
             
             const embed = successEmbed(
-                '🎲 Random User Selected',
+                '🎲 Đã chọn thành viên ngẫu nhiên',
                 shouldMention ? `${selectedMember}` : `**${user.username}**`
             )
             .setThumbnail(user.displayAvatarURL({ dynamic: true, size: 256 }))
             .addFields(
-                { name: '👤 Username', value: user.username, inline: true },
-                { name: '🤖 Bot', value: user.bot ? 'Yes' : 'No', inline: true },
-                { name: `🎭 Roles (${roles.length})`, value: roles.length > 0 ? roles.slice(0, 5).join(' ') + (roles.length > 5 ? ` +${roles.length - 5} more` : '') : 'No roles', inline: false }
+                { name: '👤 Tên người dùng', value: user.username, inline: true },
+                { name: '🤖 Bot', value: user.bot ? 'Có' : 'Không', inline: true },
+                { name: `🎭 Vai trò (${roles.length})`, value: roles.length > 0 ? roles.slice(0, 5).join(' ') + (roles.length > 5 ? ` +${roles.length - 5} vai trò khác` : '') : 'Không có vai trò', inline: false }
             )
             .setColor('primary');
             
@@ -104,19 +104,19 @@ try {
                 .addComponents(
                     new ButtonBuilder()
                         .setCustomId(`randomuser_${interaction.user.id}_again`)
-                        .setLabel('🎲 Pick Another User')
+                        .setLabel('🎲 Chọn thành viên khác')
                         .setStyle(ButtonStyle.Primary)
                 );
             
             const response = await interaction.editReply({
-                content: shouldMention ? `${selectedMember}, you've been chosen!` : null,
+                content: shouldMention ? `${selectedMember}, bạn đã được chọn!` : null,
                 embeds: [embed],
                 components: [row],
                 allowedMentions: { users: shouldMention ? [user.id] : [] }
             });
             
             const filter = (i) => i.customId === `randomuser_${interaction.user.id}_again` && i.user.id === interaction.user.id;
-const collector = response.createMessageComponentCollector({ filter, time: 300000 });
+            const collector = response.createMessageComponentCollector({ filter, time: 300000 });
             
             collector.on('collect', async (i) => {
                 try {
@@ -138,7 +138,7 @@ const collector = response.createMessageComponentCollector({ filter, time: 30000
                     
                     if (newMemberArray.length === 0) {
                         await i.update({
-                            embeds: [errorEmbed('No Users Found', 'No users found matching the criteria.')],
+                            embeds: [errorEmbed('Không tìm thấy thành viên', 'Không tìm thấy thành viên nào phù hợp với tiêu chí.')],
                             components: [row]
                         });
                         return;
@@ -155,19 +155,19 @@ const collector = response.createMessageComponentCollector({ filter, time: 30000
                         .slice(0, 10);
                     
                     const newEmbed = successEmbed(
-                        '🎲 Random User Selected',
+                        '🎲 Đã chọn thành viên ngẫu nhiên',
                         shouldMention ? `${newSelectedMember}` : `**${newUser.username}**`
                     )
                     .setThumbnail(newUser.displayAvatarURL({ dynamic: true, size: 256 }))
                     .addFields(
-                        { name: '👤 Username', value: newUser.username, inline: true },
-                        { name: '🤖 Bot', value: newUser.bot ? 'Yes' : 'No', inline: true },
-                        { name: `🎭 Roles (${newRoles.length})`, value: newRoles.length > 0 ? newRoles.slice(0, 5).join(' ') + (newRoles.length > 5 ? ` +${newRoles.length - 5} more` : '') : 'No roles', inline: false }
+                        { name: '👤 Tên người dùng', value: newUser.username, inline: true },
+                        { name: '🤖 Bot', value: newUser.bot ? 'Có' : 'Không', inline: true },
+                        { name: `🎭 Vai trò (${newRoles.length})`, value: newRoles.length > 0 ? newRoles.slice(0, 5).join(' ') + (newRoles.length > 5 ? ` +${newRoles.length - 5} vai trò khác` : '') : 'Không có vai trò', inline: false }
                     )
                     .setColor(newSelectedMember.displayHexColor || '#3498db');
                     
                     await i.update({
-                        content: shouldMention ? `${newSelectedMember}, you've been chosen!` : null,
+                        content: shouldMention ? `${newSelectedMember}, bạn đã được chọn!` : null,
                         embeds: [newEmbed],
                         components: [row],
                         allowedMentions: { users: shouldMention ? [newUser.id] : [] }
@@ -176,7 +176,7 @@ const collector = response.createMessageComponentCollector({ filter, time: 30000
                 } catch (error) {
                     logger.error('Button interaction error:', error);
                     await i.reply({
-                        content: 'An error occurred while selecting another user.',
+                        content: 'Đã xảy ra lỗi khi chọn thành viên khác.',
                         flags: ['Ephemeral']
                     });
                 }
@@ -198,6 +198,3 @@ const collector = response.createMessageComponentCollector({ filter, time: 30000
         }
     },
 };
-
-
-

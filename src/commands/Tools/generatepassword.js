@@ -4,27 +4,28 @@ import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '
 import { logger } from '../../utils/logger.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
     data: new SlashCommandBuilder()
         .setName('generatepassword')
-        .setDescription('Generate a strong, random password')
+        .setDescription('Tạo một mật khẩu ngẫu nhiên, mạnh mẽ và an toàn')
         .addIntegerOption(option =>
             option.setName('length')
-                .setDescription('Password length (default: 16, max: 50)')
+                .setDescription('Độ dài mật khẩu (Mặc định: 16, Tối đa: 50)')
                 .setMinValue(8)
                 .setMaxValue(50)
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('uppercase')
-                .setDescription('Include uppercase letters (A-Z)')
+                .setDescription('Bao gồm chữ cái in hoa (A-Z)')
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('numbers')
-                .setDescription('Include numbers (0-9)')
+                .setDescription('Bao gồm chữ số (0-9)')
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('symbols')
-                .setDescription('Include symbols (!@#$%^&*)')
+                .setDescription('Bao gồm ký tự đặc biệt (!@#$%^&*)')
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -43,17 +44,17 @@ export default {
 
         try {
             const length = interaction.options.getInteger('length') || 16;
-                const includeUppercase = interaction.options.getBoolean('uppercase') ?? true;
-                const includeNumbers = interaction.options.getBoolean('numbers') ?? true;
-                const includeSymbols = interaction.options.getBoolean('symbols') ?? true;
-                
-                if (length < 8 || length > 50) {
-                    await InteractionHelper.safeEditReply(interaction, {
-                        embeds: [errorEmbed('❌ Invalid Length', 'Password must be 8-50 characters. You provided: ' + length)],
-                    });
-                    return;
-                }
+            const includeUppercase = interaction.options.getBoolean('uppercase') ?? true;
+            const includeNumbers = interaction.options.getBoolean('numbers') ?? true;
+            const includeSymbols = interaction.options.getBoolean('symbols') ?? true;
             
+            if (length < 8 || length > 50) {
+                await InteractionHelper.safeEditReply(interaction, {
+                    embeds: [errorEmbed('❌ Độ dài không hợp lệ', 'Độ dài mật khẩu phải từ 8 đến 50 ký tự. Bạn đã nhập: ' + length)],
+                });
+                return;
+            }
+        
             const lowercase = 'abcdefghijklmnopqrstuvwxyz';
             const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             const numbers = '0123456789';
@@ -91,9 +92,9 @@ export default {
                 password = password.substring(0, randomIndex) + randomSymbol + password.substring(randomIndex + 1);
             }
             
-            let strength = 'Weak';
+            let strength = 'Yếu';
             let strengthEmoji = '🔴';
-let strengthColor = getColor('error');
+            let strengthColor = getColor('error');
             
             const hasLower = /[a-z]/.test(password);
             const hasUpper = /[A-Z]/.test(password);
@@ -116,29 +117,36 @@ let strengthColor = getColor('error');
             if (hasSymbol) score *= 1.3;
             
             if (score > 80) {
-                strength = 'Very Strong';
+                strength = 'Rất mạnh';
                 strengthEmoji = '🟢';
-strengthColor = getColor('success');
+                strengthColor = getColor('success');
             } else if (score > 60) {
-                strength = 'Strong';
+                strength = 'Mạnh';
                 strengthEmoji = '🟢';
-strengthColor = getColor('success');
+                strengthColor = getColor('success');
             } else if (score > 40) {
-                strength = 'Good';
+                strength = 'Khá';
                 strengthEmoji = '🟡';
-strengthColor = getColor('warning');
+                strengthColor = getColor('warning');
             } else if (score > 20) {
-                strength = 'Weak';
+                strength = 'Yếu';
                 strengthEmoji = '🟠';
-strengthColor = getColor('warning');
+                strengthColor = getColor('warning');
             }
             
+            // Xử lý danh sách các loại ký tự có trong mật khẩu
+            const containsList = [];
+            if (hasLower) containsList.push('Chữ thường');
+            if (hasUpper) containsList.push('Chữ hoa');
+            if (hasNumber) containsList.push('Chữ số');
+            if (hasSymbol) containsList.push('Ký tự đặc biệt');
+
             const embed = successEmbed(
-                '🔑 Generated Password',
-                `**Password:** ||\`${password}\`||\n` +
-                `**Length:** ${password.length} characters\n` +
-                `**Strength:** ${strengthEmoji} ${strength}\n` +
-                `**Contains:** ${hasLower ? 'Lowercase' : ''}${hasUpper ? ', Uppercase' : ''}${hasNumber ? ', Numbers' : ''}${hasSymbol ? ', Symbols' : ''}`
+                '🔑 Tạo mật khẩu thành công',
+                `**Mật khẩu:** ||\`${password}\`||\n` +
+                `**Độ dài:** ${password.length} ký tự\n` +
+                `**Độ bảo mật:** ${strengthEmoji} ${strength}\n` +
+                `**Bao gồm:** ${containsList.join(', ')}`
             ).setColor(strengthColor);
             
             await InteractionHelper.safeEditReply(interaction, { 
@@ -152,7 +160,3 @@ strengthColor = getColor('warning');
         }
     },
 };
-
-
-
-

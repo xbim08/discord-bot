@@ -8,21 +8,21 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("shorten")
-        .setDescription("Shorten a URL using is.gd")
+        .setDescription("Rút gọn liên kết URL bằng dịch vụ is.gd")
         .addStringOption(option =>
             option
                 .setName("url")
-                .setDescription("The URL to shorten")
+                .setDescription("Liên kết URL cần rút gọn")
                 .setRequired(true)
         )
         .addStringOption(option =>
             option
                 .setName("custom")
-                .setDescription("Custom URL ending (optional)")
+                .setDescription("Phần đuôi URL tùy chỉnh (không bắt buộc)")
                 .setRequired(false)
         )
         .setDMPermission(false),
-    category: "Tools",
+    category: "Công cụ",
 
     async execute(interaction) {
         const deferSuccess = await InteractionHelper.safeDefer(interaction, {
@@ -44,7 +44,7 @@ export default {
             try {
                 new URL(url);
             } catch (e) {
-                const embed = errorEmbed("Invalid URL", "Invalid URL format. Include http:// or https://");
+                const embed = errorEmbed("URL không hợp lệ", "Định dạng URL không hợp lệ. Vui lòng bao gồm http:// hoặc https://");
                 embed.setColor(getColor('error'));
                 return InteractionHelper.safeEditReply(interaction, {
                     embeds: [embed],
@@ -52,7 +52,7 @@ export default {
             }
 
             if (custom && !/^[a-zA-Z0-9_-]+$/.test(custom)) {
-                const embed = errorEmbed("Invalid Custom URL", "Custom URL can only contain letters, numbers, underscores, and hyphens.");
+                const embed = errorEmbed("URL tùy chỉnh không hợp lệ", "URL tùy chỉnh chỉ được chứa chữ cái, chữ số, dấu gạch dưới và dấu gạch ngang.");
                 embed.setColor(getColor('error'));
                 return InteractionHelper.safeEditReply(interaction, {
                     embeds: [embed],
@@ -77,9 +77,9 @@ export default {
                 });
             } catch (networkError) {
                 const message = networkError?.name === 'AbortError'
-                    ? 'The URL shortener timed out. Please try again in a moment.'
-                    : 'Unable to reach the URL shortener service right now. Please try again later.';
-                const embed = errorEmbed('Network Error', message);
+                    ? 'Dịch vụ rút gọn URL đã hết thời gian phản hồi. Vui lòng thử lại sau giây lát.'
+                    : 'Hiện tại không thể kết nối tới dịch vụ rút gọn URL. Vui lòng thử lại sau.';
+                const embed = errorEmbed('Lỗi kết nối mạng', message);
                 embed.setColor(getColor('error'));
                 return InteractionHelper.safeEditReply(interaction, {
                     embeds: [embed],
@@ -89,7 +89,7 @@ export default {
             }
 
             if (!response.ok) {
-                const embed = errorEmbed('URL Shortening Failed', `Shortener service returned HTTP ${response.status}. Please try again later.`);
+                const embed = errorEmbed('Rút gọn URL thất bại', `Dịch vụ rút gọn trả về mã lỗi HTTP ${response.status}. Vui lòng thử lại sau.`);
                 embed.setColor(getColor('error'));
                 return InteractionHelper.safeEditReply(interaction, {
                     embeds: [embed],
@@ -102,26 +102,26 @@ export default {
                 new URL(shortUrl);
             } catch (e) {
                 if (shortUrl.includes("already exists")) {
-                    const embed = errorEmbed("URL Already Taken", "That custom URL is already taken. Try a different one.");
+                    const embed = errorEmbed("URL đã tồn tại", "Đuôi URL tùy chỉnh đó đã được sử dụng. Vui lòng thử một tên khác.");
                     embed.setColor(getColor('error'));
                     return InteractionHelper.safeEditReply(interaction, {
                         embeds: [embed],
                     });
                 } else if (shortUrl.includes("invalid")) {
-                    const embed = errorEmbed("Invalid URL", "Invalid URL. Include http:// or https://");
+                    const embed = errorEmbed("URL không hợp lệ", "URL không hợp lệ. Vui lòng bao gồm http:// hoặc https://");
                     embed.setColor(getColor('error'));
                     return InteractionHelper.safeEditReply(interaction, {
                         embeds: [embed],
                     });
                 }
-                const embed = errorEmbed("URL Shortening Failed", `URL shortening failed: ${shortUrl}`);
+                const embed = errorEmbed("Rút gọn URL thất bại", `Tạo liên kết rút gọn thất bại: ${shortUrl}`);
                 embed.setColor(getColor('error'));
                 return InteractionHelper.safeEditReply(interaction, {
                     embeds: [embed],
                 });
             }
 
-            const embed = successEmbed("URL Shortened", `Here's your shortened URL: ${shortUrl}`);
+            const embed = successEmbed("Rút gọn URL thành công", `Đây là liên kết đã rút gọn của bạn: ${shortUrl}`);
             embed.setColor(getColor('success'));
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [embed],
@@ -134,5 +134,3 @@ export default {
         }
     },
 };
-
-
