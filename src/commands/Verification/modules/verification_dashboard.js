@@ -34,7 +34,7 @@ async function updateLivePanel(guild, cfg) {
         if (!msg) return;
 
         const verifyEmbed = new EmbedBuilder()
-            .setTitle('✅ Server Verification')
+            .setTitle('✅ Xác minh máy chủ')
             .setDescription(cfg.message || botConfig.verification.defaultMessage)
             .setColor(getColor('success'));
 
@@ -55,58 +55,58 @@ async function updateLivePanel(guild, cfg) {
 // ─── Embed & Menu Builders ────────────────────────────────────────────────────
 
 function buildDashboardEmbed(cfg, guild, verifiedUserCount = 0, conflictSummary = '') {
-    const channel = cfg.channelId ? `<#${cfg.channelId}>` : '`Not set`';
-    const role = cfg.roleId ? `<@&${cfg.roleId}>` : '`Not set`';
+    const channel = cfg.channelId ? `<#${cfg.channelId}>` : '`Chưa đặt`';
+    const role = cfg.roleId ? `<@&${cfg.roleId}>` : '`Chưa đặt`';
     const rawMsg = cfg.message || botConfig.verification.defaultMessage;
     const msgPreview = `\`${rawMsg.length > 60 ? rawMsg.substring(0, 60) + '…' : rawMsg}\``;
     const buttonText = cfg.buttonText || botConfig.verification.defaultButtonText;
 
     const embed = new EmbedBuilder()
-        .setTitle('🔒 Verification System Dashboard')
-        .setDescription(`Manage verification settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setTitle('🔒 Bảng điều khiển Hệ thống Xác minh')
+        .setDescription(`Quản lý cài đặt xác minh cho **${guild.name}**.\nChọn một tùy chọn bên dưới để chỉnh sửa cài đặt.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: '📢 Verification Channel', value: channel, inline: true },
-            { name: '🏷️ Verified Role', value: role, inline: true },
-            { name: '⚙️ System Status', value: cfg.enabled !== false ? '✅ Enabled' : '❌ Disabled', inline: true },
-            { name: '🔘 Button Text', value: `\`${buttonText}\``, inline: true },
-            { name: '👥 Verified Users', value: `${verifiedUserCount} users`, inline: true },
+            { name: '📢 Kênh xác minh', value: channel, inline: true },
+            { name: '🏷️ Vai trò đã xác minh', value: role, inline: true },
+            { name: '⚙️ Trạng thái hệ thống', value: cfg.enabled !== false ? '✅ Đã bật' : '❌ Đã tắt', inline: true },
+            { name: '🔘 Văn bản nút bấm', value: `\`${buttonText}\``, inline: true },
+            { name: '👥 Thành viên đã xác minh', value: `${verifiedUserCount} người dùng`, inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
-            { name: '💬 Verification Message', value: msgPreview, inline: false },
+            { name: '💬 Tin nhắn xác minh', value: msgPreview, inline: false },
         );
 
     if (conflictSummary) {
-        embed.addFields({ name: '⚠️ Setup Conflicts', value: conflictSummary, inline: false });
+        embed.addFields({ name: '⚠️ Xung đột cài đặt', value: conflictSummary, inline: false });
     }
 
     return embed
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'Bảng điều khiển tự động đóng sau 10 phút không hoạt động' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`verif_cfg_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Chọn cài đặt cần cấu hình...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Verification Channel')
-                .setDescription('Set the channel where the verification panel is posted')
+                .setLabel('Thay đổi kênh xác minh')
+                .setDescription('Đặt kênh nơi bảng xác minh sẽ được gửi')
                 .setValue('channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Verified Role')
-                .setDescription('Set the role assigned when a user verifies')
+                .setLabel('Thay đổi vai trò đã xác minh')
+                .setDescription('Đặt vai trò sẽ cấp khi người dùng hoàn tất xác minh')
                 .setValue('role')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Verification Message')
-                .setDescription('Customise the message shown on the verification panel embed')
+                .setLabel('Sửa tin nhắn xác minh')
+                .setDescription('Tùy chỉnh nội dung tin nhắn hiển thị trên bảng xác minh')
                 .setValue('message')
                 .setEmoji('💬'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Button Text')
-                .setDescription('Change the label on the verify button')
+                .setLabel('Sửa văn bản nút bấm')
+                .setDescription('Thay đổi nhãn hiển thị trên nút xác minh')
                 .setValue('button_text')
                 .setEmoji('🔘'),
         );
@@ -117,7 +117,7 @@ function buildButtonRow(cfg, guildId, disabled = false) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`verif_cfg_toggle_${guildId}`)
-            .setLabel('Verification')
+            .setLabel('Hệ thống xác minh')
             .setStyle(systemOn ? ButtonStyle.Success : ButtonStyle.Danger)
             .setEmoji('🔒')
             .setDisabled(disabled),
@@ -130,7 +130,6 @@ async function refreshDashboard(rootInteraction, cfg, guildId, client) {
     try {
         const selectMenu = buildSelectMenu(guildId);
         
-        // Get verified user count and conflict summary
         let verifiedUserCount = 0;
         let conflictSummary = '';
         
@@ -146,8 +145,8 @@ async function refreshDashboard(rootInteraction, cfg, guildId, client) {
             const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
             
             const conflicts = [
-                autoVerifyEnabled ? 'AutoVerify is enabled' : null,
-                autoRoleConfigured ? 'AutoRole is configured' : null
+                autoVerifyEnabled ? 'Xác minh tự động (AutoVerify) đang bật' : null,
+                autoRoleConfigured ? 'Tính năng AutoRole đang được cấu hình' : null
             ].filter(Boolean);
             
             if (conflicts.length > 0) {
@@ -183,7 +182,7 @@ export default {
                 throw new LughxBotError(
                     'Verification not configured',
                     ErrorTypes.CONFIGURATION,
-                    'The verification system has not been set up yet. Run `/verification setup` first.',
+                    'Hệ thống xác minh chưa được thiết lập. Vui lòng chạy lệnh `/verification setup` trước.',
                 );
             }
 
@@ -191,7 +190,6 @@ export default {
 
             const selectMenu = buildSelectMenu(guildId);
 
-            // Get verified user count and conflict summary
             let verifiedUserCount = 0;
             let conflictSummary = '';
             
@@ -206,8 +204,8 @@ export default {
                 const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
                 
                 const conflicts = [
-                    autoVerifyEnabled ? 'AutoVerify is enabled' : null,
-                    autoRoleConfigured ? 'AutoRole is configured' : null
+                    autoVerifyEnabled ? 'Xác minh tự động (AutoVerify) đang bật' : null,
+                    autoRoleConfigured ? 'Tính năng AutoRole đang được cấu hình' : null
                 ].filter(Boolean);
                 
                 if (conflicts.length > 0) {
@@ -259,8 +257,8 @@ export default {
 
                     const errorMessage =
                         error instanceof LughxBotError
-                            ? error.userMessage || 'An error occurred while processing your selection.'
-                            : 'An unexpected error occurred while updating the configuration.';
+                            ? error.userMessage || 'Đã xảy ra lỗi trong quá trình xử lý lựa chọn của bạn.'
+                            : 'Đã xảy ra lỗi không mong muốn khi cập nhật cấu hình.';
 
                     if (!selectInteraction.replied && !selectInteraction.deferred) {
                         await selectInteraction.deferUpdate().catch(() => {});
@@ -268,7 +266,7 @@ export default {
 
                     await selectInteraction
                         .followUp({
-                            embeds: [errorEmbed('Configuration Error', errorMessage)],
+                            embeds: [errorEmbed('Lỗi cấu hình', errorMessage)],
                             flags: MessageFlags.Ephemeral,
                         })
                         .catch(() => {});
@@ -299,8 +297,8 @@ export default {
                 if (!wasEnabled && autoVerifyEnabled) {
                     await btnInteraction.followUp({
                         embeds: [errorEmbed(
-                            '❌ Cannot Enable Verification',
-                            'AutoVerify is currently enabled. Please disable AutoVerify first before enabling the manual Verification system.\n\nRun `/autoverify` to access the AutoVerify dashboard.'
+                            '❌ Không thể bật xác minh',
+                            'Xác minh tự động (AutoVerify) hiện đang bật. Vui lòng tắt AutoVerify trước khi bật hệ thống xác minh thủ công.\n\nChạy lệnh `/autoverify` để truy cập bảng điều khiển AutoVerify.'
                         )],
                         flags: MessageFlags.Ephemeral,
                     });
@@ -328,7 +326,7 @@ export default {
                     if (channel) {
                         try {
                             const verifyEmbed = new EmbedBuilder()
-                                .setTitle('✅ Server Verification')
+                                .setTitle('✅ Xác minh máy chủ')
                                 .setDescription(cfg.message || botConfig.verification.defaultMessage)
                                 .setColor(getColor('success'));
 
@@ -355,8 +353,8 @@ export default {
                 await btnInteraction.followUp({
                     embeds: [
                         successEmbed(
-                            '✅ System Updated',
-                            `The verification system is now **${cfg.enabled ? 'enabled' : 'disabled'}**.`,
+                            '✅ Đã cập nhật hệ thống',
+                            `Hệ thống xác minh hiện đã **${cfg.enabled ? 'được bật' : 'bị tắt'}**.`,
                         ),
                     ],
                     flags: MessageFlags.Ephemeral,
@@ -372,8 +370,8 @@ export default {
                         await InteractionHelper.safeEditReply(interaction, {
                             embeds: [
                                 new EmbedBuilder()
-                                    .setTitle('⏰ Dashboard Timed Out')
-                                    .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                                    .setTitle('⏰ Bảng điều khiển đã hết thời gian')
+                                    .setDescription('Bảng điều khiển này đã đóng do không có hoạt động. Vui lòng chạy lại lệnh để tiếp tục.')
                                     .setColor(getColor('error'))
                             ],
                             components: [],
@@ -390,7 +388,7 @@ export default {
             throw new LughxBotError(
                 `Verification dashboard failed: ${error.message}`,
                 ErrorTypes.UNKNOWN,
-                'Failed to open the verification dashboard.',
+                'Không thể mở bảng điều khiển xác minh.',
             );
         }
     },
@@ -403,16 +401,16 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('verif_cfg_channel')
-        .setPlaceholder('Select a text channel...')
+        .setPlaceholder('Chọn một kênh văn bản...')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📢 Change Verification Channel')
+                .setTitle('📢 Thay đổi kênh xác minh')
                 .setDescription(
-                    `**Current:** ${cfg.channelId ? `<#${cfg.channelId}>` : '`Not set`'}\n\nSelect the channel where the verification panel will be posted.\n\n> ⚠️ The existing panel will be deleted and re-posted in the new channel.`,
+                    `**Hiện tại:** ${cfg.channelId ? `<#${cfg.channelId}>` : '`Chưa đặt`'}\n\nChọn kênh nơi bảng xác minh sẽ được gửi.\n\n> ⚠️ Bảng xác minh hiện tại sẽ bị xóa và được gửi lại ở kênh mới.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -436,8 +434,8 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
             await chanInteraction.followUp({
                 embeds: [
                     errorEmbed(
-                        'Missing Permissions',
-                        `I need **View Channel**, **Send Messages**, and **Embed Links** permissions in ${newChannel}.`,
+                        'Thiếu quyền hạn',
+                        `Tôi cần các quyền **Xem kênh (View Channel)**, **Gửi tin nhắn (Send Messages)** và **Chèn liên kết (Embed Links)** trong kênh ${newChannel}.`,
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -462,7 +460,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (cfg.enabled !== false) {
             try {
                 const verifyEmbed = new EmbedBuilder()
-                    .setTitle('✅ Server Verification')
+                    .setTitle('✅ Xác minh máy chủ')
                     .setDescription(cfg.message || botConfig.verification.defaultMessage)
                     .setColor(getColor('success'));
 
@@ -487,7 +485,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         await setGuildConfig(client, guildId, latestConfig);
 
         await chanInteraction.followUp({
-            embeds: [successEmbed('✅ Channel Updated', `Verification panel moved to ${newChannel}.`)],
+            embeds: [successEmbed('✅ Đã cập nhật kênh', `Bảng xác minh đã được chuyển sang ${newChannel}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -498,7 +496,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
         if (reason === 'time' && collected.size === 0) {
             selectInteraction
                 .followUp({
-                    embeds: [errorEmbed('Timed Out', 'No channel was selected. The setting was not changed.')],
+                    embeds: [errorEmbed('Hết thời gian', 'Chưa chọn kênh nào. Cài đặt không thay đổi.')],
                     flags: MessageFlags.Ephemeral,
                 })
                 .catch(() => {});
@@ -513,15 +511,15 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('verif_cfg_role')
-        .setPlaceholder('Select a role...')
+        .setPlaceholder('Chọn một vai trò...')
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🏷️ Change Verified Role')
+                .setTitle('🏷️ Thay đổi vai trò đã xác minh')
                 .setDescription(
-                    `**Current:** ${cfg.roleId ? `<@&${cfg.roleId}>` : '`Not set`'}\n\nSelect the role to assign when a user verifies.`,
+                    `**Hiện tại:** ${cfg.roleId ? `<@&${cfg.roleId}>` : '`Chưa đặt`'}\n\nChọn vai trò sẽ cấp khi người dùng hoàn tất xác minh.`,
                 )
                 .setColor(getColor('info')),
         ],
@@ -547,8 +545,8 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
             await roleInteraction.followUp({
                 embeds: [
                     errorEmbed(
-                        'Invalid Role',
-                        'Please choose a normal assignable role (not @everyone or a bot-managed role).',
+                        'Vai trò không hợp lệ',
+                        'Vui lòng chọn một vai trò bình thường có thể gán được (không phải @everyone hoặc vai trò do bot quản lý).',
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -560,8 +558,8 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
             await roleInteraction.followUp({
                 embeds: [
                     errorEmbed(
-                        'Role Too High',
-                        'The verified role must be below my highest role in the server role hierarchy.',
+                        'Vai trò quá cao',
+                        'Vai trò được chọn phải nằm dưới vai trò cao nhất của bot trong thứ tự vai trò của máy chủ.',
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -575,7 +573,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         await setGuildConfig(client, guildId, latestConfig);
 
         await roleInteraction.followUp({
-            embeds: [successEmbed('✅ Role Updated', `Verified role set to ${role}.`)],
+            embeds: [successEmbed('✅ Đã cập nhật vai trò', `Vai trò xác minh đã được đặt thành ${role}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -586,7 +584,7 @@ async function handleRole(selectInteraction, rootInteraction, cfg, guildId, clie
         if (reason === 'time' && collected.size === 0) {
             selectInteraction
                 .followUp({
-                    embeds: [errorEmbed('Timed Out', 'No role was selected. The setting was not changed.')],
+                    embeds: [errorEmbed('Hết thời gian', 'Chưa chọn vai trò nào. Cài đặt không thay đổi.')],
                     flags: MessageFlags.Ephemeral,
                 })
                 .catch(() => {});
@@ -600,12 +598,12 @@ async function handleMessage(selectInteraction, rootInteraction, cfg, guildId, c
     try {
         const modal = new ModalBuilder()
             .setCustomId('verif_cfg_message')
-            .setTitle('Edit Verification Message')
+            .setTitle('Sửa tin nhắn xác minh')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('message_input')
-                        .setLabel('Message shown on the verification panel embed')
+                        .setLabel('Tin nhắn hiển thị trên bảng xác minh')
                         .setStyle(TextInputStyle.Paragraph)
                         .setValue(cfg.message || botConfig.verification.defaultMessage)
                         .setMaxLength(2000)
@@ -635,14 +633,13 @@ async function handleMessage(selectInteraction, rootInteraction, cfg, guildId, c
         await updateLivePanel(rootInteraction.guild, cfg);
 
         await submitted.reply({
-            embeds: [successEmbed('✅ Message Updated', 'The verification panel has been updated with the new message.')],
+            embeds: [successEmbed('✅ Đã cập nhật tin nhắn', 'Bảng xác minh đã được cập nhật với nội dung tin nhắn mới.')],
             flags: MessageFlags.Ephemeral,
         });
 
         await refreshDashboard(rootInteraction, cfg, guildId, client);
     } catch (error) {
         logger.error('Error in handleMessage:', error);
-        // Silently fail - modal display failed, user can try again
     }
 }
 
@@ -652,12 +649,12 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
     try {
         const modal = new ModalBuilder()
             .setCustomId('verif_cfg_button_text')
-            .setTitle('Edit Button Text')
+            .setTitle('Sửa văn bản nút bấm')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
                         .setCustomId('button_text_input')
-                        .setLabel('Button label (max 80 characters)')
+                        .setLabel('Nhãn của nút bấm (tối đa 80 ký tự)')
                         .setStyle(TextInputStyle.Short)
                         .setValue(cfg.buttonText || botConfig.verification.defaultButtonText)
                         .setMaxLength(80)
@@ -687,13 +684,12 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
         await updateLivePanel(rootInteraction.guild, cfg);
 
         await submitted.reply({
-            embeds: [successEmbed('✅ Button Text Updated', `The verify button now reads **${cfg.buttonText}**.`)],
+            embeds: [successEmbed('✅ Đã cập nhật văn bản nút bấm', `Nút xác minh hiện hiển thị là **${cfg.buttonText}**.`)],
             flags: MessageFlags.Ephemeral,
         });
 
         await refreshDashboard(rootInteraction, cfg, guildId, client);
     } catch (error) {
         logger.error('Error in handleButtonText:', error);
-        // Silently fail - modal display failed, user can try again
     }
 }

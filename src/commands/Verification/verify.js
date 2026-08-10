@@ -8,7 +8,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('verify')
-        .setDescription('Verify yourself and gain access to the server'),
+        .setDescription('Xác minh bản thân để truy cập vào máy chủ'),
 
     async execute(interaction, config, client) {
         const wrappedExecute = withErrorHandling(async () => {
@@ -22,15 +22,15 @@ export default {
             if (!result.success) {
                 if (result.alreadyVerified) {
                     return await InteractionHelper.safeReply(interaction, {
-                        embeds: [infoEmbed("Already Verified", "You are already verified.")],
+                        embeds: [infoEmbed("Đã xác minh", "Bạn đã hoàn tất xác minh từ trước rồi.")],
                         flags: MessageFlags.Ephemeral
                     });
                 }
 
                 return await InteractionHelper.safeReply(interaction, {
                     embeds: [errorEmbed(
-                        "Verification Failed",
-                        "An error occurred during verification. Please try again or contact an administrator."
+                        "Xác minh thất bại",
+                        "Đã xảy ra lỗi trong quá trình xác minh. Vui lòng thử lại hoặc liên hệ với quản trị viên."
                     )],
                     flags: MessageFlags.Ephemeral
                 });
@@ -38,8 +38,8 @@ export default {
 
             await InteractionHelper.safeReply(interaction, {
                 embeds: [successEmbed(
-                    "Verification Complete",
-                    `You have been verified and given the **${result.roleName}** role! Welcome to the server! 🎉`
+                    "Xác minh hoàn tất",
+                    `Bạn đã được xác minh thành công và nhận vai trò **${result.roleName}**! Chào mừng bạn đến với máy chủ! 🎉`
                 )],
                 flags: MessageFlags.Ephemeral
             });

@@ -33,53 +33,53 @@ function buildDashboardEmbed(cfg, guild, conflictSummary = '') {
     const autoVerify = cfg.verification?.autoVerify;
     const autoVerifyRole = autoVerify?.roleId ? guild.roles.cache.get(autoVerify.roleId) : null;
     
-    let criteriaDescription = "`Not configured`";
+    let criteriaDescription = "`Chưa cấu hình`";
     if (autoVerify?.criteria) {
         switch (autoVerify.criteria) {
             case "account_age":
-                criteriaDescription = `\`Account Age\` - \`${autoVerify.accountAgeDays} days\``;
+                criteriaDescription = `\`Tuổi tài khoản\` - \`${autoVerify.accountAgeDays} ngày\``;
                 break;
             case "none":
-                criteriaDescription = `\`No Criteria\``;
+                criteriaDescription = `\`Không có tiêu chuẩn\``;
                 break;
         }
     }
 
     const embed = new EmbedBuilder()
-        .setTitle('🤖 Auto-Verification Dashboard')
-        .setDescription(`Manage auto-verification settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setTitle('🤖 Bảng điều khiển Xác minh tự động')
+        .setDescription(`Quản lý cài đặt xác minh tự động cho **${guild.name}**.\nChọn một tùy chọn bên dưới để thay đổi cài đặt.`)
         .setColor(getColor('info'))
         .addFields(
-            { name: '⚙️ System Status', value: autoVerify?.enabled ? '✅ Enabled' : '❌ Disabled', inline: true },
-            { name: '🏷️ Target Role', value: autoVerifyRole ? autoVerifyRole.toString() : '`Not set`', inline: true },
-            { name: '🎯 Criteria', value: criteriaDescription, inline: true },
-            { name: '📅 Account Age', value: autoVerify?.accountAgeDays ? `\`${autoVerify.accountAgeDays}\` days` : '`N/A`', inline: true },
+            { name: '⚙️ Trạng thái hệ thống', value: autoVerify?.enabled ? '✅ Đã bật' : '❌ Đã tắt', inline: true },
+            { name: '🏷️ Vai trò mục tiêu', value: autoVerifyRole ? autoVerifyRole.toString() : '`Chưa đặt`', inline: true },
+            { name: '🎯 Tiêu chuẩn', value: criteriaDescription, inline: true },
+            { name: '📅 Tuổi tài khoản', value: autoVerify?.accountAgeDays ? `\`${autoVerify.accountAgeDays}\` ngày` : '`K/A`', inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
             { name: '\u200B', value: '\u200B', inline: true },
         );
 
     if (conflictSummary) {
-        embed.addFields({ name: '⚠️ Setup Conflicts', value: conflictSummary, inline: false });
+        embed.addFields({ name: '⚠️ Xung đột cài đặt', value: conflictSummary, inline: false });
     }
 
     return embed
-        .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+        .setFooter({ text: 'Bảng điều khiển tự động đóng sau 10 phút không hoạt động' })
         .setTimestamp();
 }
 
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`autoverify_cfg_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Chọn cài đặt cần cấu hình...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Role')
-                .setDescription('Select the role to assign automatically')
+                .setLabel('Thay đổi vai trò')
+                .setDescription('Chọn vai trò để cấp tự động')
                 .setValue('role')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Account Age Days')
-                .setDescription('Set minimum account age in days')
+                .setLabel('Chỉnh sửa số ngày tuổi tài khoản')
+                .setDescription('Đặt tuổi tài khoản tối thiểu tính theo ngày')
                 .setValue('account_age')
                 .setEmoji('📅'),
         );
@@ -90,13 +90,13 @@ function buildButtonRow(cfg, guildId, disabled = false) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`autoverify_cfg_criteria_${guildId}`)
-            .setLabel('Change Criteria')
+            .setLabel('Đổi tiêu chuẩn')
             .setStyle(ButtonStyle.Primary)
             .setEmoji('🎯')
             .setDisabled(disabled),
         new ButtonBuilder()
             .setCustomId(`autoverify_cfg_toggle_${guildId}`)
-            .setLabel('Auto-Verification')
+            .setLabel('Xác minh tự động')
             .setStyle(autoVerifyOn ? ButtonStyle.Success : ButtonStyle.Danger)
             .setEmoji('🤖')
             .setDisabled(disabled),
@@ -109,7 +109,7 @@ async function refreshDashboard(rootInteraction, cfg, guildId, client) {
     try {
         const selectMenu = buildSelectMenu(guildId);
         
-        // Get conflict summary
+        // Lấy tóm tắt các xung đột
         let conflictSummary = '';
         try {
             const welcomeConfig = await getWelcomeConfig(client, guildId);
@@ -117,8 +117,8 @@ async function refreshDashboard(rootInteraction, cfg, guildId, client) {
             const autoRoleConfigured = Boolean(cfg.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
             
             const conflicts = [
-                verificationEnabled ? 'Verification system is enabled' : null,
-                autoRoleConfigured ? 'AutoRole is configured' : null
+                verificationEnabled ? 'Hệ thống xác minh thủ công đang được bật' : null,
+                autoRoleConfigured ? 'Tính năng AutoRole đang được cấu hình' : null
             ].filter(Boolean);
             
             if (conflicts.length > 0) {
@@ -149,28 +149,28 @@ export default {
             const guildId = interaction.guild.id;
             const guildConfig = await getGuildConfig(client, guildId);
 
-            // Check if auto-verification is configured
+            // Kiểm tra xem xác minh tự động đã được cấu hình chưa
             if (!guildConfig.verification?.autoVerify?.enabled) {
-                // Check for blocking systems
+                // Kiểm tra các hệ thống gây xung đột
                 const welcomeConfig = await getWelcomeConfig(client, guildId);
                 const verificationEnabled = Boolean(guildConfig.verification?.enabled);
                 const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
                 
                 const blockingMessage = [];
-                if (verificationEnabled) blockingMessage.push('Verification system is enabled');
-                if (autoRoleConfigured) blockingMessage.push('AutoRole is configured');
+                if (verificationEnabled) blockingMessage.push('Hệ thống xác minh thủ công đang bật');
+                if (autoRoleConfigured) blockingMessage.push('Tính năng AutoRole đang được cấu hình');
 
                 const blockingText = blockingMessage.length > 0 
-                    ? `\n\n⚠️ **To enable AutoVerify, you must first disable:**\n${blockingMessage.map(msg => `• ${msg}`).join('\n')}`
+                    ? `\n\n⚠️ **Để bật AutoVerify, trước tiên bạn phải tắt:**\n${blockingMessage.map(msg => `• ${msg}`).join('\n')}`
                     : '';
 
                 return await InteractionHelper.safeReply(interaction, {
                     embeds: [
                         new EmbedBuilder()
-                            .setTitle('🤖 Auto-Verification Dashboard')
-                            .setDescription(`Auto-verification is not yet configured.${blockingText}\n\nUse \`/autoverify setup\` to configure it.`)
+                            .setTitle('🤖 Bảng điều khiển Xác minh tự động')
+                            .setDescription(`Xác minh tự động chưa được cấu hình.${blockingText}\n\nSử dụng lệnh \`/autoverify setup\` để bắt đầu thiết lập.`)
                             .setColor(getColor('warning'))
-                            .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
+                            .setFooter({ text: 'Bảng điều khiển tự động đóng sau 10 phút không hoạt động' })
                             .setTimestamp()
                     ],
                     flags: MessageFlags.Ephemeral
@@ -181,16 +181,16 @@ export default {
 
             const selectMenu = buildSelectMenu(guildId);
             
-            // Get conflict summary
+            // Lấy tóm tắt xung đột
             let conflictSummary = '';
             try {
                 const welcomeConfig = await getWelcomeConfig(client, guildId);
                 const verificationEnabled = Boolean(guildConfig.verification?.enabled);
-                const autoRoleConfigured = Boolean(guildConfig.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
+                const autoRoleConfigured = Boolean(cfg.autoRole) || (Array.isArray(welcomeConfig.roleIds) && welcomeConfig.roleIds.length > 0);
                 
                 const conflicts = [
-                    verificationEnabled ? 'Verification system is enabled' : null,
-                    autoRoleConfigured ? 'AutoRole is configured' : null
+                    verificationEnabled ? 'Hệ thống xác minh thủ công đang được bật' : null,
+                    autoRoleConfigured ? 'Tính năng AutoRole đang được cấu hình' : null
                 ].filter(Boolean);
                 
                 if (conflicts.length > 0) {
@@ -237,8 +237,8 @@ export default {
 
                     const errorMessage =
                         error instanceof LughxBotError
-                            ? error.userMessage || 'An error occurred while processing your selection.'
-                            : 'An unexpected error occurred while updating the configuration.';
+                            ? error.userMessage || 'Đã xảy ra lỗi trong quá trình xử lý lựa chọn của bạn.'
+                            : 'Đã xảy ra lỗi không mong muốn khi cập nhật cấu hình.';
 
                     if (!selectInteraction.replied && !selectInteraction.deferred) {
                         await selectInteraction.deferUpdate().catch(() => {});
@@ -246,7 +246,7 @@ export default {
 
                     await selectInteraction
                         .followUp({
-                            embeds: [errorEmbed('Configuration Error', errorMessage)],
+                            embeds: [errorEmbed('Lỗi cấu hình', errorMessage)],
                             flags: MessageFlags.Ephemeral,
                         })
                         .catch(() => {});
@@ -274,8 +274,8 @@ export default {
                         await btnInteraction.followUp({
                             embeds: [
                                 successEmbed(
-                                    '✅ Status Updated',
-                                    `Auto-verification is now **${guildConfig.verification.autoVerify.enabled ? 'enabled' : 'disabled'}**.`,
+                                    '✅ Đã cập nhật trạng thái',
+                                    `Xác minh tự động hiện đã **${guildConfig.verification.autoVerify.enabled ? 'được bật' : 'bị tắt'}**.`,
                                 ),
                             ],
                             flags: MessageFlags.Ephemeral,
@@ -293,8 +293,8 @@ export default {
                     btnCollector.stop();
                     try {
                         const timeoutEmbed = new EmbedBuilder()
-                            .setTitle('⏰ Dashboard Timed Out')
-                            .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                            .setTitle('⏰ Bảng điều khiển đã hết thời gian')
+                            .setDescription('Bảng điều khiển này đã đóng do không có hoạt động. Vui lòng chạy lại lệnh để tiếp tục.')
                             .setColor(getColor('error'));
                         await InteractionHelper.safeEditReply(interaction, {
                             embeds: [timeoutEmbed],
@@ -312,7 +312,7 @@ export default {
             throw new LughxBotError(
                 `Auto-verification dashboard failed: ${error.message}`,
                 ErrorTypes.UNKNOWN,
-                'Failed to open the auto-verification dashboard.',
+                'Không thể mở bảng điều khiển xác minh tự động.',
             );
         }
     },
@@ -321,27 +321,26 @@ export default {
 // ─── Handle Criteria ──────────────────────────────────────────────────────────
 
 async function handleCriteria(selectInteraction, rootInteraction, guildConfig, guildId, client) {
-    // Defer the interaction if it's a button, otherwise it was already deferred by select menu
     if (!selectInteraction.deferred) {
         await selectInteraction.deferUpdate().catch(() => null);
     }
     
     const criteriaEmbed = new EmbedBuilder()
-        .setTitle('🎯 Select Verification Criteria')
-        .setDescription('Choose the criteria for automatic verification')
+        .setTitle('🎯 Chọn tiêu chuẩn xác minh')
+        .setDescription('Chọn tiêu chuẩn để tự động xác minh người dùng')
         .setColor(getColor('info'));
 
     const criteriaMenu = new StringSelectMenuBuilder()
         .setCustomId('autoverify_criteria_select')
-        .setPlaceholder('Select criteria...')
+        .setPlaceholder('Chọn tiêu chuẩn...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel(`Account Age (older than ${defaultAccountAgeDays} days)`)
-                .setDescription('Users with older accounts will be auto-verified')
+                .setLabel(`Tuổi tài khoản (lớn hơn ${defaultAccountAgeDays} ngày)`)
+                .setDescription('Người dùng có tài khoản cũ hơn số ngày này sẽ được xác minh tự động')
                 .setValue('account_age'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('No Criteria (verify everyone)')
-                .setDescription('All users gain the role immediately')
+                .setLabel('Không tiêu chuẩn (Xác minh tất cả)')
+                .setDescription('Tất cả người dùng sẽ nhận được vai trò ngay lập tức')
                 .setValue('none'),
         );
 
@@ -365,7 +364,6 @@ async function handleCriteria(selectInteraction, rootInteraction, guildConfig, g
 
         guildConfig.verification.autoVerify.criteria = newCriteria;
         
-        // Reset age-related fields if not using them
         if (newCriteria !== 'account_age') {
             guildConfig.verification.autoVerify.accountAgeDays = null;
         } else if (!guildConfig.verification.autoVerify.accountAgeDays) {
@@ -377,15 +375,15 @@ async function handleCriteria(selectInteraction, rootInteraction, guildConfig, g
         let criteriaDisplay = '';
         switch (newCriteria) {
             case 'account_age':
-                criteriaDisplay = `Account Age (${guildConfig.verification.autoVerify.accountAgeDays} days)`;
+                criteriaDisplay = `Tuổi tài khoản (${guildConfig.verification.autoVerify.accountAgeDays} ngày)`;
                 break;
             case 'none':
-                criteriaDisplay = 'No Criteria';
+                criteriaDisplay = 'Không tiêu chuẩn';
                 break;
         }
 
         await criteriaInteraction.followUp({
-            embeds: [successEmbed('✅ Criteria Updated', `Auto-verification criteria changed to **${criteriaDisplay}**.`)],
+            embeds: [successEmbed('✅ Đã cập nhật tiêu chuẩn', `Tiêu chuẩn xác minh tự động đã thay đổi thành **${criteriaDisplay}**.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -396,7 +394,7 @@ async function handleCriteria(selectInteraction, rootInteraction, guildConfig, g
         if (reason === 'time' && collected.size === 0) {
             selectInteraction
                 .followUp({
-                    embeds: [errorEmbed('Timed Out', 'No criteria selected. The setting was not changed.')],
+                    embeds: [errorEmbed('Hết thời gian', 'Không có tiêu chuẩn nào được chọn. Cài đặt không thay đổi.')],
                     flags: MessageFlags.Ephemeral,
                 })
                 .catch(() => {});
@@ -411,14 +409,14 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('autoverify_role_select')
-        .setPlaceholder('Select a role...')
+        .setPlaceholder('Chọn một vai trò...')
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🏷️ Auto-Verification Role')
-                .setDescription('Select the role to assign to auto-verified users.')
+                .setTitle('🏷️ Vai trò xác minh tự động')
+                .setDescription('Chọn vai trò sẽ cấp cho người dùng được xác minh tự động.')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(roleSelect)],
@@ -441,8 +439,8 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
             await roleInteraction.followUp({
                 embeds: [
                     errorEmbed(
-                        'Invalid Role',
-                        'Please choose a normal assignable role (not @everyone or a bot-managed role).',
+                        'Vai trò không hợp lệ',
+                        'Vui lòng chọn một vai trò bình thường có thể gán được (không phải @everyone hoặc vai trò do bot quản lý).',
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -455,8 +453,8 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
             await roleInteraction.followUp({
                 embeds: [
                     errorEmbed(
-                        'Role Too High',
-                        'The selected role must be below my highest role in the server role hierarchy.',
+                        'Vai trò quá cao',
+                        'Vai trò được chọn phải nằm dưới vai trò cao nhất của bot trong thứ tự vai trò của máy chủ.',
                     ),
                 ],
                 flags: MessageFlags.Ephemeral,
@@ -468,7 +466,7 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
         await setGuildConfig(client, guildId, guildConfig);
 
         await roleInteraction.followUp({
-            embeds: [successEmbed('✅ Role Updated', `Auto-verification role set to ${role}.`)],
+            embeds: [successEmbed('✅ Đã cập nhật vai trò', `Vai trò xác minh tự động đã được đặt thành ${role}.`)],
             flags: MessageFlags.Ephemeral,
         });
 
@@ -479,7 +477,7 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
         if (reason === 'time' && collected.size === 0) {
             selectInteraction
                 .followUp({
-                    embeds: [errorEmbed('Timed Out', 'No role was selected. The setting was not changed.')],
+                    embeds: [errorEmbed('Hết thời gian', 'Chưa có vai trò nào được chọn. Cài đặt không thay đổi.')],
                     flags: MessageFlags.Ephemeral,
                 })
                 .catch(() => {});
@@ -492,14 +490,14 @@ async function handleRole(selectInteraction, rootInteraction, guildConfig, guild
 async function handleAccountAge(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('autoverify_account_age_modal')
-        .setTitle('Set Account Age Requirement')
+        .setTitle('Đặt yêu cầu tuổi tài khoản')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('age_input')
-                    .setLabel('Minimum Account Age (days)')
+                    .setLabel('Tuổi tài khoản tối thiểu (ngày)')
                     .setStyle(TextInputStyle.Short)
-                    .setPlaceholder(`Between ${minAccountAgeDays} and ${maxAccountAgeDays}`)
+                    .setPlaceholder(`Từ ${minAccountAgeDays} đến ${maxAccountAgeDays}`)
                     .setValue((guildConfig.verification.autoVerify.accountAgeDays || defaultAccountAgeDays).toString())
                     .setRequired(true),
             ),
@@ -522,7 +520,7 @@ async function handleAccountAge(selectInteraction, rootInteraction, guildConfig,
 
     if (isNaN(days) || days < minAccountAgeDays || days > maxAccountAgeDays) {
         await submitted.reply({
-            embeds: [errorEmbed('Invalid Input', `Please enter a number between ${minAccountAgeDays} and ${maxAccountAgeDays}.`)],
+            embeds: [errorEmbed('Dữ liệu nhập không hợp lệ', `Vui lòng nhập một số trong khoảng từ ${minAccountAgeDays} đến ${maxAccountAgeDays}.`)],
             flags: MessageFlags.Ephemeral,
         });
         return;
@@ -532,13 +530,9 @@ async function handleAccountAge(selectInteraction, rootInteraction, guildConfig,
     await setGuildConfig(client, guildId, guildConfig);
 
     await submitted.reply({
-        embeds: [successEmbed('✅ Account Age Updated', `Minimum account age requirement set to **${days} days**.`)],
+        embeds: [successEmbed('✅ Đã cập nhật tuổi tài khoản', `Yêu cầu tuổi tài khoản tối thiểu đã được đặt thành **${days} ngày**.`)],
         flags: MessageFlags.Ephemeral,
     });
 
     await refreshDashboard(rootInteraction, guildConfig, guildId, client);
 }
-
-// ─── Handle Member Duration ────────────────────────────────────────────────────
-
-

@@ -13,35 +13,35 @@ import verificationDashboard from './modules/verification_dashboard.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("verification")
-        .setDescription("Manage the server verification system")
+        .setDescription("Quản lý hệ thống xác minh của máy chủ")
         .addSubcommand(subcommand =>
             subcommand
                 .setName("setup")
-                .setDescription("Set up the verification system")
+                .setDescription("Thiết lập hệ thống xác minh")
                 .addChannelOption(option =>
                     option
                         .setName("verification_channel")
-                        .setDescription("Channel where verification messages will be sent")
+                        .setDescription("Kênh chứa tin nhắn xác minh")
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true)
                 )
                 .addRoleOption(option =>
                     option
                         .setName("verified_role")
-                        .setDescription("Role to give to verified users")
+                        .setDescription("Vai trò cấp cho người dùng sau khi xác minh")
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option
                         .setName("message")
-                        .setDescription("Custom verification message")
+                        .setDescription("Tin nhắn xác minh tùy chỉnh")
                         .setMaxLength(2000)
                         .setRequired(false)
                 )
                 .addStringOption(option =>
                     option
                         .setName("button_text")
-                        .setDescription("Text for the verification button")
+                        .setDescription("Văn bản hiển thị trên nút xác minh")
                         .setMaxLength(80)
                         .setRequired(false)
                 )
@@ -49,18 +49,18 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName("remove")
-                .setDescription("Remove verification from a user")
+                .setDescription("Gỡ bỏ xác minh của một người dùng")
                 .addUserOption(option =>
                     option
                         .setName("user")
-                        .setDescription("User to remove verification from")
+                        .setDescription("Người dùng cần gỡ bỏ xác minh")
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open the verification system configuration dashboard")
+                .setDescription("Mở bảng điều khiển cấu hình hệ thống xác minh")
         ),
 
     async execute(interaction, config, client) {
@@ -72,7 +72,7 @@ export default {
                 throw createError(
                     'Missing ManageGuild permission for verification admin subcommand',
                     ErrorTypes.PERMISSION,
-                    'You need the **Manage Server** permission to use this verification subcommand.',
+                    'Bạn cần quyền **Quản lý máy chủ (Manage Server)** để sử dụng lệnh xác minh này.',
                     { subcommand, requiredPermission: 'ManageGuild', userId: interaction.user.id }
                 );
             }
@@ -88,7 +88,7 @@ export default {
                     throw createError(
                         `Unknown subcommand: ${subcommand}`,
                         ErrorTypes.VALIDATION,
-                        "Please select a valid subcommand.",
+                        "Vui lòng chọn một lệnh con hợp lệ.",
                         { subcommand }
                     );
             }
@@ -109,7 +109,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             'Bot member not found in guild cache',
             ErrorTypes.CONFIGURATION,
-            'I could not verify my permissions in this server. Please try again in a moment.',
+            'Tôi không thể xác minh quyền hạn của mình trong máy chủ này. Vui lòng thử lại sau giây lát.',
             { guildId: guild.id }
         );
     }
@@ -127,7 +127,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             `Missing channel permissions: ${missingChannelPerms.join(', ')}`,
             ErrorTypes.PERMISSION,
-            'I need **View Channel**, **Send Messages**, and **Embed Links** in the verification channel.',
+            'Tôi cần các quyền **Xem kênh (View Channel)**, **Gửi tin nhắn (Send Messages)** và **Chèn liên kết (Embed Links)** trong kênh xác minh.',
             { missingPermissions: missingChannelPerms, channel: verificationChannel.id }
         );
     }
@@ -136,7 +136,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             "Missing ManageRoles permission",
             ErrorTypes.PERMISSION,
-            "I need the 'Manage Roles' permission to give verified roles.",
+            "Tôi cần quyền 'Quản lý vai trò (Manage Roles)' để cấp vai trò đã xác minh.",
             { missingPermission: "ManageRoles" }
         );
     }
@@ -145,7 +145,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             'Invalid verified role selected',
             ErrorTypes.VALIDATION,
-            'Please choose a normal assignable role (not @everyone or an integration-managed role).',
+            'Vui lòng chọn một vai trò bình thường có thể gán được (không phải @everyone hoặc vai trò do dịch vụ tích hợp quản lý).',
             { roleId: verifiedRole.id, managed: verifiedRole.managed }
         );
     }
@@ -155,7 +155,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             "Role hierarchy error",
             ErrorTypes.PERMISSION,
-            "The verified role must be below my highest role in the server role hierarchy.",
+            "Vai trò xác minh phải nằm dưới vai trò cao nhất của tôi trong thứ tự vai trò của máy chủ.",
             { rolePosition: verifiedRole.position, botRolePosition: botRole.position }
         );
     }
@@ -169,7 +169,7 @@ async function handleSetup(interaction, guild, client) {
         throw createError(
             'Verification setup blocked by conflicting onboarding system',
             ErrorTypes.CONFIGURATION,
-            'You cannot enable the verification system while **AutoVerify** or **AutoRole** is configured. Disable those first.',
+            'Bạn không thể bật hệ thống xác minh thủ công khi **Xác minh tự động (AutoVerify)** hoặc **AutoRole** đang được cấu hình. Hãy tắt chúng trước.',
             {
                 guildId: guild.id,
                 hasAutoVerifyEnabled,
@@ -183,7 +183,7 @@ async function handleSetup(interaction, guild, client) {
     await InteractionHelper.safeDefer(interaction);
 
     const verifyEmbed = createEmbed({
-        title: "✅ Server Verification",
+        title: "✅ Xác minh máy chủ",
         description: message,
         color: getColor('success')
     });
@@ -214,11 +214,11 @@ async function handleSetup(interaction, guild, client) {
 
     await InteractionHelper.safeEditReply(interaction, {
         embeds: [ContextualMessages.configUpdated(
-            "Verification System",
+            "Hệ thống xác minh",
             [
-                `Channel: ${verificationChannel}`,
-                `Verified Role: ${verifiedRole}`,
-                `Button Text: ${buttonText}`
+                `Kênh: ${verificationChannel}`,
+                `Vai trò đã xác minh: ${verifiedRole}`,
+                `Văn bản nút bấm: ${buttonText}`
             ]
         )]
     });
@@ -236,7 +236,7 @@ async function handleRemove(interaction, guild, client) {
         if (!result.success) {
             if (result.notVerified) {
                 return await InteractionHelper.safeReply(interaction, {
-                    embeds: [infoEmbed("Not Verified", `${targetUser.tag} does not currently have the verified role.`)],
+                    embeds: [infoEmbed("Chưa xác minh", `${targetUser.tag} hiện chưa có vai trò xác minh.`)],
                     flags: MessageFlags.Ephemeral
                 });
             }
@@ -249,7 +249,7 @@ async function handleRemove(interaction, guild, client) {
         });
 
         return await InteractionHelper.safeReply(interaction, {
-            embeds: [successEmbed("Verification Removed", `Verification removed from ${targetUser.tag}.`)]
+            embeds: [successEmbed("Đã gỡ bỏ xác minh", `Đã gỡ bỏ trạng thái xác minh của ${targetUser.tag}.`)]
         });
 
     } catch (error) {
@@ -260,7 +260,3 @@ async function handleRemove(interaction, guild, client) {
         );
     }
 }
-
-
-
-

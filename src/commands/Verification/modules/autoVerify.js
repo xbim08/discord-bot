@@ -17,32 +17,32 @@ const defaultAccountAgeDays = autoVerifyDefaults.defaultAccountAgeDays ?? 7;
 export default {
     data: new SlashCommandBuilder()
         .setName("autoverify")
-        .setDescription("Configure automatic verification settings")
+        .setDescription("Cấu hình cài đặt xác minh tự động")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(subcommand =>
             subcommand
                 .setName("setup")
-                .setDescription("Set up automatic verification")
+                .setDescription("Thiết lập xác minh tự động")
                 .addRoleOption(option =>
                     option
                         .setName("role")
-                        .setDescription("Role to assign to users who meet auto-verify criteria")
+                        .setDescription("Vai trò sẽ cấp cho người dùng đáp ứng tiêu chuẩn xác minh tự động")
                         .setRequired(true)
                 )
                 .addStringOption(option =>
                     option
                         .setName("criteria")
-                        .setDescription("Criteria for automatic verification")
+                        .setDescription("Tiêu chuẩn để xác minh tự động")
                         .addChoices(
-                            { name: "Account Age", value: "account_age" },
-                            { name: "No Criteria", value: "none" }
+                            { name: "Tuổi tài khoản", value: "account_age" },
+                            { name: "Không yêu cầu tiêu chuẩn", value: "none" }
                         )
                         .setRequired(true)
                 )
                 .addIntegerOption(option =>
                     option
                         .setName("account_age_days")
-                        .setDescription("Minimum account age in days (required for account age criteria)")
+                        .setDescription("Số ngày tuổi tối thiểu của tài khoản (bắt buộc đối với tiêu chuẩn tuổi tài khoản)")
                         .setMinValue(minAccountAgeDays)
                         .setMaxValue(maxAccountAgeDays)
                         .setRequired(false)
@@ -51,7 +51,7 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open the auto-verification dashboard for customization")
+                .setDescription("Mở bảng điều khiển xác minh tự động để tùy chỉnh")
         ),
 
     async execute(interaction, config, client) {
@@ -68,7 +68,7 @@ export default {
                     throw createError(
                         `Unknown subcommand: ${subcommand}`,
                         ErrorTypes.VALIDATION,
-                        "Invalid subcommand selected.",
+                        "Lệnh con đã chọn không hợp lệ.",
                         { subcommand }
                     );
             }
@@ -95,7 +95,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Auto-verify enable blocked by conflicting onboarding system',
                 ErrorTypes.CONFIGURATION,
-                'You cannot enable **AutoVerify** while the verification system or AutoRole is configured. Disable those first.',
+                'Bạn không thể bật **Xác minh tự động (AutoVerify)** khi hệ thống xác minh hoặc AutoRole đang được cấu hình. Hãy tắt chúng trước.',
                 {
                     guildId: guild.id,
                     verificationEnabled,
@@ -111,7 +111,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Bot member not found in guild cache',
                 ErrorTypes.CONFIGURATION,
-                'I could not verify my permissions in this server. Please try again in a moment.',
+                'Tôi không thể xác minh quyền hạn của mình trong máy chủ này. Vui lòng thử lại sau giây lát.',
                 { guildId: guild.id }
             );
         }
@@ -120,7 +120,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Missing ManageRoles permission',
                 ErrorTypes.PERMISSION,
-                "I need the 'Manage Roles' permission to assign auto-verify roles.",
+                "Tôi cần quyền 'Quản lý vai trò (Manage Roles)' để cấp vai trò xác minh tự động.",
                 { guildId: guild.id }
             );
         }
@@ -129,7 +129,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Invalid auto-verify role selected',
                 ErrorTypes.VALIDATION,
-                'Please choose a normal assignable role (not @everyone or an integration-managed role).',
+                'Vui lòng chọn một vai trò bình thường có thể gán được (không phải @everyone hoặc vai trò do tích hợp quản lý).',
                 { guildId: guild.id, roleId: targetRole.id, managed: targetRole.managed }
             );
         }
@@ -138,7 +138,7 @@ async function handleSetup(interaction, guild, client) {
             throw createError(
                 'Role hierarchy error for auto-verify setup',
                 ErrorTypes.PERMISSION,
-                'The selected auto-verify role must be below my highest role in the server role hierarchy.',
+                'Vai trò xác minh tự động được chọn phải nằm dưới vai trò cao nhất của tôi trong thứ tự vai trò của máy chủ.',
                 { guildId: guild.id, roleId: targetRole.id, rolePosition: targetRole.position, botRolePosition: botMember.roles.highest.position }
             );
         }
@@ -163,10 +163,10 @@ async function handleSetup(interaction, guild, client) {
         let criteriaDescription = "";
         switch (criteria) {
             case "account_age":
-                criteriaDescription = `\`${accountAgeDays} days\` old`;
+                criteriaDescription = `Đạt tối thiểu \`${accountAgeDays} ngày\` tuổi`;
                 break;
             case "none":
-                criteriaDescription = "All users immediately";
+                criteriaDescription = "Tất cả người dùng ngay khi tham gia";
                 break;
         }
 
@@ -179,8 +179,8 @@ async function handleSetup(interaction, guild, client) {
 
         await InteractionHelper.safeEditReply(interaction, {
             embeds: [successEmbed(
-                "Auto-Verification Configured",
-                `Automatic verification has been configured!\n\n**Role:** ${targetRole}\n**Criteria:** ${criteriaDescription}\n\nUsers who meet these criteria will receive this role when they join the server.`
+                "Đã cấu hình xác minh tự động",
+                `Tính năng xác minh tự động đã được thiết lập thành công!\n\n**Vai trò:** ${targetRole}\n**Tiêu chuẩn:** ${criteriaDescription}\n\nNgười dùng đáp ứng các tiêu chuẩn này sẽ nhận được vai trò khi họ tham gia máy chủ.`
             )]
         });
 
@@ -189,4 +189,3 @@ async function handleSetup(interaction, guild, client) {
         throw error;
     }
 }
-
