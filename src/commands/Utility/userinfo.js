@@ -3,14 +3,15 @@ import { createEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
     data: new SlashCommandBuilder()
     .setName("userinfo")
-    .setDescription("Get detailed information about a user")
+    .setDescription("Xem thông tin chi tiết về người dùng")
     .addUserOption((option) =>
       option
         .setName("target")
-        .setDescription("The user to inspect (defaults to you)"),
+        .setDescription("Người dùng muốn kiểm tra (mặc định là chính bạn)"),
     ),
 
   async execute(interaction) {
@@ -31,35 +32,35 @@ export default {
       const createdTimestamp = Math.floor(user.createdAt.getTime() / 1000);
       const joinedTimestamp = member?.joinedAt ? Math.floor(member.joinedAt.getTime() / 1000) : null;
 
-      const embed = createEmbed({ title: `👤 User Info: ${user.username}` })
+      const embed = createEmbed({ title: `👤 Thông tin người dùng: ${user.username}` })
         .setThumbnail(user.displayAvatarURL({ size: 256 }))
         .addFields(
           { name: "ID", value: user.id, inline: true },
-          { name: "Bot", value: user.bot ? "Yes" : "No", inline: true },
+          { name: "Bot", value: user.bot ? "Có" : "Không", inline: true },
           {
-            name: "Roles",
+            name: "Vai trò",
             value:
               member && member.roles.cache.size > 1
                 ? member.roles.cache
                     .map((r) => r.name)
                     .slice(0, 5)
                     .join(", ")
-                : "None",
+                : "Không có",
             inline: true,
           },
           {
-            name: "Account Created",
+            name: "Ngày tạo tài khoản",
             value: `<t:${createdTimestamp}:R>`,
             inline: false,
           },
           {
-            name: "Joined Server",
-            value: joinedTimestamp ? `<t:${joinedTimestamp}:R>` : "Not in server",
+            name: "Ngày tham gia máy chủ",
+            value: joinedTimestamp ? `<t:${joinedTimestamp}:R>` : "Không có trong máy chủ",
             inline: false,
           },
           {
-            name: "Highest Role",
-            value: member?.roles?.highest?.name || "None",
+            name: "Vai trò cao nhất",
+            value: member?.roles?.highest?.name || "Không có",
             inline: true,
           },
         );
@@ -85,7 +86,3 @@ export default {
     }
   },
 };
-
-
-
-

@@ -4,15 +4,16 @@ import { logger } from '../../utils/logger.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
 
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
-    data: new SlashCommandBuilder()
+  data: new SlashCommandBuilder()
     .setName("avatar")
-    .setDescription("Display a user's avatar image")
+    .setDescription("Hiển thị ảnh đại diện (avatar) của người dùng")
     .addUserOption((option) =>
       option
         .setName("target")
         .setDescription(
-          "The user whose avatar you want to see (defaults to you)",
+          "Người dùng bạn muốn xem ảnh đại diện (mặc định là chính bạn)",
         ),
     ),
 
@@ -22,8 +23,8 @@ export default {
       const avatarUrl = user.displayAvatarURL({ size: 2048, dynamic: true });
 
       const embed = createEmbed({ 
-        title: `${user.username}'s Avatar`, 
-        description: `[Download Link](${avatarUrl})` 
+        title: `Ảnh đại diện của ${user.username}`, 
+        description: `[Liên kết tải về](${avatarUrl})` 
       })
         .setImage(avatarUrl);
 
@@ -48,5 +49,3 @@ export default {
     }
   }
 };
-
-

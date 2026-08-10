@@ -7,7 +7,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("serverinfo")
-    .setDescription("Get detailed information about the server"),
+    .setDescription("Xem thông tin chi tiết về máy chủ"),
 
   async execute(interaction) {
     try {
@@ -26,24 +26,24 @@ export default {
 
       const createdTimestamp = Math.floor(guild.createdAt.getTime() / 1000);
 
-      const embed = createEmbed({ title: `🏰 Server Info: ${guild.name}`, description: `Server ID: ${guild.id}` })
+      const embed = createEmbed({ title: `🏰 Thông tin máy chủ: ${guild.name}`, description: `ID máy chủ: ${guild.id}` })
         .setThumbnail(guild.iconURL({ size: 256 }))
         .addFields(
-          { name: "Owner", value: owner.user.tag, inline: true },
-          { name: "Members", value: `${guild.memberCount}`, inline: true },
+          { name: "Chủ sở hữu", value: owner.user.tag, inline: true },
+          { name: "Thành viên", value: `${guild.memberCount}`, inline: true },
           {
-            name: "Channels",
+            name: "Kênh",
             value: `${guild.channels.cache.size}`,
             inline: true,
           },
-          { name: "Roles", value: `${guild.roles.cache.size}`, inline: true },
+          { name: "Vai trò", value: `${guild.roles.cache.size}`, inline: true },
           {
-            name: "Boosts",
-            value: `Level ${guild.premiumTier} (${guild.premiumSubscriptionCount})`,
+            name: "Boost",
+            value: `Cấp ${guild.premiumTier} (${guild.premiumSubscriptionCount} lượt)`,
             inline: true,
           },
           {
-            name: "Creation Date",
+            name: "Ngày tạo",
             value: `<t:${createdTimestamp}:R>`,
             inline: true,
           },
@@ -71,6 +71,3 @@ export default {
     }
   },
 };
-
-
-

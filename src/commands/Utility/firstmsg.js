@@ -3,13 +3,14 @@ import { createEmbed, errorEmbed, successEmbed } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
+
 export default {
     data: new SlashCommandBuilder()
         .setName("firstmsg")
-        .setDescription("Get a link to the first message in this channel")
+        .setDescription("Lấy liên kết tới tin nhắn đầu tiên trong kênh này")
         .setDMPermission(false)
         .setDefaultMemberPermissions(PermissionFlagsBits.SendMessages),
-    category: "Utility",
+    category: "Tiện ích",
 
     async execute(interaction, config, client) {
         try {
@@ -38,7 +39,7 @@ export default {
                     guildId: interaction.guildId
                 });
                 return await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [successEmbed("First Message", "No messages found in this channel!")],
+                    embeds: [successEmbed("Tin nhắn đầu tiên", "Không tìm thấy tin nhắn nào trong kênh này!")],
                 });
             }
             
@@ -47,8 +48,8 @@ export default {
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     successEmbed(
-                        "First Message in #" + interaction.channel.name,
-                        `Message Link: ${messageLink}`
+                        "Tin nhắn đầu tiên trong kênh #" + interaction.channel.name,
+                        `Liên kết tin nhắn: ${messageLink}`
                     ),
                 ],
             });
@@ -75,5 +76,3 @@ export default {
         }
     },
 };
-
-

@@ -10,22 +10,22 @@ import reportSetchannel from './modules/report_setchannel.js';
 export default {
     data: new SlashCommandBuilder()
         .setName('report')
-        .setDescription('Report a user to server staff, or configure where reports are sent.')
+        .setDescription('Báo cáo người dùng cho quản trị viên, hoặc cấu hình kênh nhận báo cáo.')
         .setDMPermission(false)
         .addSubcommand(subcommand =>
             subcommand
                 .setName('file')
-                .setDescription('Report a user to the server moderation team.')
+                .setDescription('Gửi báo cáo người dùng tới đội ngũ quản trị máy chủ.')
                 .addUserOption(option =>
                     option
                         .setName('user')
-                        .setDescription('The user you want to report.')
+                        .setDescription('Người dùng bạn muốn báo cáo.')
                         .setRequired(true),
                 )
                 .addStringOption(option =>
                     option
                         .setName('reason')
-                        .setDescription('The reason for the report (be detailed).')
+                        .setDescription('Lý do báo cáo (vui lòng cung cấp chi tiết).')
                         .setRequired(true)
                         .setMaxLength(500),
                 ),
@@ -33,16 +33,16 @@ export default {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('setchannel')
-                .setDescription('Set the channel where user reports are sent. (Manage Server required)')
+                .setDescription('Thiết lập kênh nhận báo cáo người dùng. (Yêu cầu quyền Quản lý máy chủ)')
                 .addChannelOption(option =>
                     option
                         .setName('channel')
-                        .setDescription('The text channel to receive reports.')
+                        .setDescription('Kênh văn bản sẽ nhận tin nhắn báo cáo.')
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true),
                 ),
         ),
-    category: 'Utility',
+    category: 'Tiện ích',
 
     async execute(interaction, config, client) {
         try {
@@ -57,7 +57,7 @@ export default {
             }
 
             return InteractionHelper.safeReply(interaction, {
-                embeds: [errorEmbed('Error', 'Unknown subcommand.')],
+                embeds: [errorEmbed('Lỗi', 'Lệnh con không xác định.')],
                 ephemeral: true,
             });
         } catch (error) {

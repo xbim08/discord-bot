@@ -22,37 +22,37 @@ export default {
 
         if (!reportChannelId) {
             return InteractionHelper.safeEditReply(interaction, {
-                embeds: [errorEmbed('Setup Required', 'The report channel has not been set up. Please ask a moderator to use `/report setchannel` first.')],
+                embeds: [errorEmbed('Yêu cầu thiết lập', 'Kênh báo cáo chưa được thiết lập. Vui lòng yêu cầu quản trị viên sử dụng lệnh `/report setchannel` trước.')],
             });
         }
 
         const reportChannel = interaction.guild.channels.cache.get(reportChannelId);
         if (!reportChannel) {
             return InteractionHelper.safeEditReply(interaction, {
-                embeds: [errorEmbed('Channel Missing', 'The configured report channel is missing or inaccessible. Please ask a moderator to reset it.')],
+                embeds: [errorEmbed('Kênh không tồn tại', 'Kênh báo cáo đã được cấu hình hiện không tồn tại hoặc không thể truy cập. Vui lòng yêu cầu quản trị viên thiết lập lại.')],
             });
         }
 
         try {
             const reportEmbed = createEmbed({
-                title: `🚨 NEW USER REPORT: ${targetUser.tag}`,
-                description: `**Reported By:** ${interaction.user.tag} (\`${interaction.user.id}\`)\n**Reported User:** ${targetUser.tag} (\`${targetUser.id}\`)`,
+                title: `🚨 BÁO CÁO NGƯỜI DÙNG MỚI: ${targetUser.tag}`,
+                description: `**Người báo cáo:** ${interaction.user.tag} (\`${interaction.user.id}\`)\n**Người bị báo cáo:** ${targetUser.tag} (\`${targetUser.id}\`)`,
             })
                 .setColor(getColor('error'))
                 .setThumbnail(targetUser.displayAvatarURL())
                 .addFields(
-                    { name: 'Reason', value: reason },
-                    { name: 'Reported In Channel', value: interaction.channel.toString(), inline: true },
-                    { name: 'Time', value: new Date().toUTCString(), inline: true },
+                    { name: 'Lý do', value: reason },
+                    { name: 'Báo cáo tại kênh', value: interaction.channel.toString(), inline: true },
+                    { name: 'Thời gian', value: new Date().toUTCString(), inline: true },
                 );
 
             await reportChannel.send({
-                content: `<@&${interaction.guild.ownerId}> New Report!`,
+                content: `<@&${interaction.guild.ownerId}> Có báo cáo mới!`,
                 embeds: [reportEmbed],
             });
 
             await InteractionHelper.safeEditReply(interaction, {
-                embeds: [createEmbed({ title: '✅ Report Submitted', description: `Your report against **${targetUser.tag}** has been successfully filed and sent to the moderation team. Thank you!` })],
+                embeds: [createEmbed({ title: '✅ Đã gửi báo cáo', description: `Báo cáo của bạn đối với **${targetUser.tag}** đã được ghi nhận và gửi tới đội ngũ quản trị. Cảm ơn bạn!` })],
             });
 
             logger.info('Report submitted', {

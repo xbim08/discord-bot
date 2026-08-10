@@ -13,131 +13,131 @@ function generateShareId() {
 export default {
     data: new SlashCommandBuilder()
         .setName("todo")
-        .setDescription("Manage your personal to-do list")
+        .setDescription("Quản lý danh sách công việc (To-Do) cá nhân của bạn")
         .addSubcommand(subcommand =>
             subcommand
                 .setName("add")
-                .setDescription("Add a task to your to-do list")
+                .setDescription("Thêm một công việc vào danh sách")
                 .addStringOption(option =>
                     option
                         .setName("task")
-                        .setDescription("The task to add")
+                        .setDescription("Nội dung công việc cần thêm")
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("list")
-                .setDescription("View your to-do list")
+                .setDescription("Xem danh sách công việc của bạn")
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("complete")
-                .setDescription("Mark a task as complete")
+                .setDescription("Đánh dấu một công việc là đã hoàn thành")
                 .addIntegerOption(option =>
                     option
                         .setName("number")
-                        .setDescription("The number of the task to complete")
+                        .setDescription("Số thứ tự (ID) của công việc cần hoàn thành")
                         .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("remove")
-                .setDescription("Remove a task from your to-do list")
+                .setDescription("Xóa một công việc khỏi danh sách")
                 .addIntegerOption(option =>
                     option
                         .setName("number")
-                        .setDescription("The number of the task to remove")
+                        .setDescription("Số thứ tự (ID) của công việc cần xóa")
                         .setRequired(true)
                 )
         )
         .addSubcommandGroup(group => 
             group
                 .setName("share")
-                .setDescription("Manage shared to-do lists")
+                .setDescription("Quản lý danh sách công việc dùng chung")
                 .addSubcommand(subcommand =>
                     subcommand
                         .setName("create")
-                        .setDescription("Create a new shared to-do list")
+                        .setDescription("Tạo một danh sách công việc dùng chung mới")
                         .addStringOption(option =>
                             option
                                 .setName("name")
-                                .setDescription("Name for the shared list")
+                                .setDescription("Tên cho danh sách dùng chung")
                                 .setRequired(true)
                         )
                 )
                 .addSubcommand(subcommand =>
                     subcommand
                         .setName("add")
-                        .setDescription("Add a member to a shared list")
+                        .setDescription("Thêm thành viên vào danh sách dùng chung")
                         .addStringOption(option =>
                             option
                                 .setName("list_id")
-                                .setDescription("ID of the shared list")
+                                .setDescription("ID của danh sách dùng chung")
                                 .setRequired(true)
                         )
                         .addUserOption(option =>
                             option
                                 .setName("user")
-                                .setDescription("User to add to the list")
+                                .setDescription("Người dùng muốn thêm vào danh sách")
                                 .setRequired(true)
                         )
                 )
                 .addSubcommand(subcommand =>
                     subcommand
                         .setName("view")
-                        .setDescription("View a shared to-do list")
+                        .setDescription("Xem danh sách công việc dùng chung")
                         .addStringOption(option =>
                             option
                                 .setName("list_id")
-                                .setDescription("ID of the shared list")
+                                .setDescription("ID của danh sách dùng chung")
                                 .setRequired(true)
                         )
                 )
                 .addSubcommand(subcommand =>
                     subcommand
                         .setName("addtask")
-                        .setDescription("Add a task to a shared to-do list")
+                        .setDescription("Thêm công việc vào danh sách dùng chung")
                         .addStringOption(option =>
                             option
                                 .setName("list_id")
-                                .setDescription("ID of the shared list")
+                                .setDescription("ID của danh sách dùng chung")
                                 .setRequired(true)
                         )
                         .addStringOption(option =>
                             option
                                 .setName("task")
-                                .setDescription("The task to add")
+                                .setDescription("Nội dung công việc cần thêm")
                                 .setRequired(true)
                         )
                 )
                 .addSubcommand(subcommand =>
                     subcommand
                         .setName("remove")
-                        .setDescription("Remove a task from a shared to-do list")
+                        .setDescription("Xóa công việc khỏi danh sách dùng chung")
                         .addStringOption(option =>
                             option
                                 .setName("list_id")
-                                .setDescription("ID of the shared list")
+                                .setDescription("ID của danh sách dùng chung")
                                 .setRequired(true)
                         )
                         .addIntegerOption(option =>
                             option
                                 .setName("number")
-                                .setDescription("The number of the task to remove")
+                                .setDescription("Số thứ tự (ID) của công việc cần xóa")
                                 .setRequired(true)
                         )
                 )
         )
         .setDMPermission(false)
         .setDefaultMemberPermissions(PermissionFlagsBits.SendMessages),
-    category: "Utility",
+    category: "Tiện ích",
 
     async execute(interaction, config, client) {
         const userId = interaction.user.id;
-                const subcommand = interaction.options.getSubcommand();
-                const shareSubcommand = interaction.options.getSubcommandGroup() === 'share' ? interaction.options.getSubcommand() : null;
+        const subcommand = interaction.options.getSubcommand();
+        const shareSubcommand = interaction.options.getSubcommandGroup() === 'share' ? interaction.options.getSubcommand() : null;
 
         async function getOrCreateSharedList(listId, creatorId = null, listName = null) {
             const listKey = `shared_todo_${listId}`;
@@ -198,9 +198,9 @@ export default {
                         return await InteractionHelper.safeEditReply(interaction, {
                             embeds: [
                                 successEmbed(
-                                    "Shared List Created",
-                                    `Created shared list "${listName}" with ID: \`${listId}\`\n` +
-                                    `Use \`/todo share add list_id:${listId} user:@username\` to add members.`
+                                    "Đã tạo danh sách dùng chung",
+                                    `Đã tạo thành công danh sách dùng chung "${listName}" với ID: \`${listId}\`\n` +
+                                    `Sử dụng lệnh \`/todo share add list_id:${listId} user:@username\` để thêm thành viên.`
                                 )
                             ]
                         });
@@ -213,13 +213,13 @@ export default {
                         const listData = await getOrCreateSharedList(listId);
                         if (!listData) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "Shared list not found.")]
+                                embeds: [errorEmbed("Lỗi", "Không tìm thấy danh sách dùng chung.")]
                             });
                         }
                         
                         if (listData.creatorId !== userId) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "Only the list creator can add members.")]
+                                embeds: [errorEmbed("Lỗi", "Chỉ người tạo danh sách mới có quyền thêm thành viên.")]
                             });
                         }
                         
@@ -236,14 +236,14 @@ export default {
                             
                             return await InteractionHelper.safeEditReply(interaction, {
                                 embeds: [
-                                    successEmbed("Member Added", 
-                                        `Added ${memberToAdd.username} to the shared list "${listData.name}"`
+                                    successEmbed("Đã thêm thành viên", 
+                                        `Đã thêm ${memberToAdd.username} vào danh sách dùng chung "${listData.name}"`
                                     )
                                 ]
                             });
                         } else {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "User is already a member of this list.")]
+                                embeds: [errorEmbed("Lỗi", "Người dùng này đã là thành viên của danh sách.")]
                             });
                         }
                     }
@@ -254,13 +254,13 @@ export default {
                         
                         if (!listData) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "Shared list not found.")]
+                                embeds: [errorEmbed("Lỗi", "Không tìm thấy danh sách dùng chung.")]
                             });
                         }
                         
                         if (!listData.members.includes(userId)) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "You don't have access to this list.")]
+                                embeds: [errorEmbed("Lỗi", "Bạn không có quyền truy cập vào danh sách này.")]
                             });
                         }
                         
@@ -277,25 +277,25 @@ export default {
                                     embeds: [
                                         successEmbed(
                                             `📋 **${listData.name}**\n\n` +
-                                            `👑 **Owner:** ${ownerName}\n` +
-                                            `👥 **Members:** ${memberList}\n\n` +
-                                            `*This list is currently empty. Use the "Add Task" button to add tasks!*`,
-                                            `Shared List (ID: \`${listId}\`)`
+                                            `👑 **Chủ sở hữu:** ${ownerName}\n` +
+                                            `👥 **Thành viên:** ${memberList}\n\n` +
+                                            `*Danh sách này hiện đang trống. Nhấn nút "Thêm công việc" bên dưới để tạo công việc mới!*`,
+                                            `Danh sách dùng chung (ID: \`${listId}\`)`
                                         )
                                     ],
                                     components: [
                                         new ActionRowBuilder().addComponents(
                                             new ButtonBuilder()
                                                 .setCustomId(`shared_todo_add_${listId}`)
-                                                .setLabel('Add Task')
+                                                .setLabel('Thêm công việc')
                                                 .setStyle(ButtonStyle.Primary),
                                             new ButtonBuilder()
                                                 .setCustomId(`shared_todo_complete_${listId}`)
-                                                .setLabel('Complete Task')
+                                                .setLabel('Hoàn thành')
                                                 .setStyle(ButtonStyle.Success),
                                             new ButtonBuilder()
                                                 .setCustomId(`shared_todo_remove_${listId}`)
-                                                .setLabel('Remove Task')
+                                                .setLabel('Xóa công việc')
                                                 .setStyle(ButtonStyle.Danger)
                                         )
                                     ]
@@ -305,8 +305,8 @@ export default {
                         const taskList = listData.tasks
                             .map(task => 
                                 `${task.completed ? '✅' : '📝'} #${task.id} ${task.text} ` +
-                                `\`[${new Date(task.createdAt).toLocaleDateString()}]` +
-                                (task.completed ? ` • Completed by ${task.completedBy}` : '') + '`'
+                                `\`[${new Date(task.createdAt).toLocaleDateString('vi-VN')}]` +
+                                (task.completed ? ` • Hoàn thành bởi ${task.completedBy}` : '') + '`'
                             )
                             .join('\n');
 
@@ -319,27 +319,27 @@ export default {
                         const ownerName = owner ? owner.user.username : `<@${listData.creatorId}>`;
 
                         const fullListDisplay = `📋 **${listData.name}**\n\n` +
-                            `👑 **Owner:** ${ownerName}\n` +
-                            `👥 **Members:** ${memberList}\n\n` +
-                            `**Tasks:**\n${taskList}`;
+                            `👑 **Chủ sở hữu:** ${ownerName}\n` +
+                            `👥 **Thành viên:** ${memberList}\n\n` +
+                            `**Công việc:**\n${taskList}`;
 
                         return await InteractionHelper.safeEditReply(interaction, {
                             embeds: [
-                                successEmbed(fullListDisplay, `Shared List (ID: \`${listId}\`)`)
+                                successEmbed(fullListDisplay, `Danh sách dùng chung (ID: \`${listId}\`)`)
                             ],
                             components: [
                                 new ActionRowBuilder().addComponents(
                                     new ButtonBuilder()
                                         .setCustomId(`shared_todo_add_${listId}`)
-                                        .setLabel('Add Task')
+                                        .setLabel('Thêm công việc')
                                         .setStyle(ButtonStyle.Primary),
                                     new ButtonBuilder()
                                         .setCustomId(`shared_todo_complete_${listId}`)
-                                        .setLabel('Complete Task')
+                                        .setLabel('Hoàn thành')
                                         .setStyle(ButtonStyle.Success),
                                     new ButtonBuilder()
                                         .setCustomId(`shared_todo_remove_${listId}`)
-                                        .setLabel('Remove Task')
+                                        .setLabel('Xóa công việc')
                                         .setStyle(ButtonStyle.Danger)
                                 )
                             ]
@@ -354,13 +354,13 @@ export default {
                         
                         if (!listData) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "Shared list not found.")]
+                                embeds: [errorEmbed("Lỗi", "Không tìm thấy danh sách dùng chung.")]
                             });
                         }
                         
                         if (!listData.members.includes(userId)) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "You don't have access to this list.")]
+                                embeds: [errorEmbed("Lỗi", "Bạn không có quyền truy cập vào danh sách này.")]
                             });
                         }
                         
@@ -377,7 +377,7 @@ export default {
                         
                         return await InteractionHelper.safeEditReply(interaction, {
                             embeds: [
-                                successEmbed("Task Added", `Added "${taskText}" to the shared list "${listData.name}"`)
+                                successEmbed("Đã thêm công việc", `Đã thêm "${taskText}" vào danh sách dùng chung "${listData.name}"`)
                             ]
                         });
                     }
@@ -390,20 +390,20 @@ export default {
 
                         if (!listData) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "Shared list not found.")]
+                                embeds: [errorEmbed("Lỗi", "Không tìm thấy danh sách dùng chung.")]
                             });
                         }
 
                         if (!listData.members.includes(userId)) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "You don't have access to this list.")]
+                                embeds: [errorEmbed("Lỗi", "Bạn không có quyền truy cập vào danh sách này.")]
                             });
                         }
 
                         const taskIndex = listData.tasks.findIndex(task => task.id === taskNumber);
                         if (taskIndex === -1) {
                             return await InteractionHelper.safeEditReply(interaction, {
-                                embeds: [errorEmbed("Error", "Task not found.")]
+                                embeds: [errorEmbed("Lỗi", "Không tìm thấy công việc.")]
                             });
                         }
 
@@ -412,7 +412,7 @@ export default {
 
                         return await InteractionHelper.safeEditReply(interaction, {
                             embeds: [
-                                successEmbed("Task Removed", `Removed "${removedTask.text}" from the shared list "${listData.name}".`)
+                                successEmbed("Đã xóa công việc", `Đã xóa "${removedTask.text}" khỏi danh sách dùng chung "${listData.name}".`)
                             ]
                         });
                     }
@@ -447,8 +447,8 @@ export default {
                     return await InteractionHelper.safeEditReply(interaction, {
                         embeds: [
                             successEmbed(
-                                "Task Added",
-                                `Added "${taskText}" to your to-do list.`
+                                "Đã thêm công việc",
+                                `Đã thêm "${taskText}" vào danh sách công việc của bạn.`
                             ),
                         ],
                     });
@@ -457,20 +457,20 @@ export default {
                 case 'list': {
                     if (userData.tasks.length === 0) {
                         return await InteractionHelper.safeEditReply(interaction, {
-                            embeds: [successEmbed("Your to-do list is empty!", "Your To-Do List")],
+                            embeds: [successEmbed("Danh sách công việc của bạn đang trống!", "Danh Sách Công Việc")],
                         });
                     }
 
                     const taskList = userData.tasks
                         .map(task => 
                             `${task.completed ? '✅' : '📝'} #${task.id} ${task.text} ` +
-                            `\`[${new Date(task.createdAt).toLocaleDateString()}\``
+                            `\`[${new Date(task.createdAt).toLocaleDateString('vi-VN')}]\``
                         )
                         .join('\n');
 
                     return await InteractionHelper.safeEditReply(interaction, {
                         embeds: [
-                            successEmbed(taskList, "Your To-Do List")
+                            successEmbed(taskList, "Danh Sách Công Việc Của Bạn")
                         ],
                     });
                 }
@@ -481,13 +481,13 @@ export default {
                     
                     if (!task) {
                         return await InteractionHelper.safeEditReply(interaction, {
-                            embeds: [errorEmbed("Error", "Task not found.")],
+                            embeds: [errorEmbed("Lỗi", "Không tìm thấy công việc.")],
                         });
                     }
 
                     if (task.completed) {
                         return await InteractionHelper.safeEditReply(interaction, {
-                            embeds: [errorEmbed("Task Already Completed", `Task #${task.id} is already completed.`)],
+                            embeds: [errorEmbed("Công việc đã hoàn thành", `Công việc #${task.id} đã được đánh dấu hoàn thành trước đó.`)],
                         });
                     }
                     
@@ -496,7 +496,7 @@ export default {
                     
                     return await InteractionHelper.safeEditReply(interaction, {
                         embeds: [
-                            successEmbed("Task Completed", `Marked "${task.text}" as complete!`)
+                            successEmbed("Đã hoàn thành công việc", `Đã đánh dấu "${task.text}" là đã hoàn thành!`)
                         ],
                     });
                 }
@@ -507,7 +507,7 @@ export default {
                     
                     if (taskIndex === -1) {
                         return await InteractionHelper.safeEditReply(interaction, {
-                            embeds: [errorEmbed("Error", "Task not found.")],
+                            embeds: [errorEmbed("Lỗi", "Không tìm thấy công việc.")],
                         });
                     }
                     
@@ -516,14 +516,14 @@ export default {
                     
                     return await InteractionHelper.safeEditReply(interaction, {
                         embeds: [
-                            successEmbed("Task Removed", `Removed "${removedTask.text}" from your to-do list.`)
+                            successEmbed("Đã xóa công việc", `Đã xóa "${removedTask.text}" khỏi danh sách công việc của bạn.`)
                         ],
                     });
                 }
 
                 default:
                     return await InteractionHelper.safeEditReply(interaction, {
-                        embeds: [errorEmbed("Error", "Invalid subcommand.")],
+                        embeds: [errorEmbed("Lỗi", "Lệnh con không hợp lệ.")],
                     });
             }
         } catch (error) {
@@ -541,7 +541,3 @@ export default {
         }
     },
 };
-
-
-
-

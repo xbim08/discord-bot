@@ -5,26 +5,27 @@ import { logger } from '../../utils/logger.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
 
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
     data: new SlashCommandBuilder()
         .setName('wipedata')
-        .setDescription('Delete all your personal data from the bot (irreversible)'),
+        .setDescription('Xóa toàn bộ dữ liệu cá nhân của bạn khỏi bot (không thể khôi phục)'),
 
     async execute(interaction, guildConfig, client) {
         try {
             const warningMessage = 
-                `⚠️ **THIS ACTION IS IRREVERSIBLE!** ⚠️\n\n` +
-                `This will permanently delete **ALL** your data from this server including:\n` +
-                `• 💰 Economy balance (wallet & bank)\n` +
-                `• 📊 Levels and XP\n` +
-                `• 🎒 Inventory items\n` +
-                `• 🛍️ Shop purchases\n` +
-                `• 🎂 Birthday information\n` +
-                `• 🔢 Counter data\n` +
-                `• 📋 All other personal data\n\n` +
-                `**This cannot be undone. Are you absolutely sure?**`;
+                `⚠️ **HÀNH ĐỘNG NÀY KHÔNG THỂ HOÀN TÁC!** ⚠️\n\n` +
+                `Thao tác này sẽ xóa vĩnh viễn **TOÀN BỘ** dữ liệu của bạn trên máy chủ này bao gồm:\n` +
+                `• 💰 Số dư kinh tế (ví & ngân hàng)\n` +
+                `• 📊 Cấp độ và điểm XP\n` +
+                `• 🎒 Vật phẩm trong túi đồ\n` +
+                `• 🛍️ Lịch sử mua sắm trong cửa hàng\n` +
+                `• 🎂 Thông tin ngày sinh nhật\n` +
+                `• 🔢 Dữ liệu bộ đếm\n` +
+                `• 📋 Tất cả dữ liệu cá nhân khác\n\n` +
+                `**Hành động này không thể khôi phục. Bạn có hoàn toàn chắc chắn không?**`;
 
-            const embed = warningEmbed(warningMessage, '🗑️ Wipe All Data');
+            const embed = warningEmbed(warningMessage, '🗑️ Xóa Toàn Bộ Dữ Liệu');
 
             const confirmButtons = getConfirmationButtons('wipedata');
 
@@ -53,7 +54,3 @@ export default {
         }
     }
 };
-
-
-
-
